@@ -17,6 +17,7 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
@@ -33,11 +34,11 @@
       --bg-page: #f4f7f9;
       --bg-card: #ffffff;
       --bg-sub: #f8fafc;
-      --bg-header: rgba(255, 255, 255, 0.92);
+      --bg-header: #ffffff;
       --text-main: #1e293b;
       --text-muted: #64748b;
       --border-color: #e2e8f0;
-      --shadow-card: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 1px 3px 0 rgba(15, 23, 42, 0.03);
+      --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.05);
       --table-header: #f1f5f9;
       --table-hover: #f8fafc;
       --table-major: #eef2f6;
@@ -48,11 +49,11 @@
       --bg-page: #111827;
       --bg-card: #1e293b;
       --bg-sub: #0f172a;
-      --bg-header: rgba(30, 41, 59, 0.92);
+      --bg-header: #1e293b;
       --text-main: #f1f5f9;
       --text-muted: #94a3b8;
       --border-color: #334155;
-      --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
+      --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.28);
       --table-header: #0f172a;
       --table-hover: rgba(51, 65, 85, 0.35);
       --table-major: rgba(51, 65, 85, 0.65);
@@ -63,14 +64,15 @@
       font-family: 'Kanit', 'Inter', sans-serif;
       background-color: var(--bg-page);
       color: var(--text-main);
-      transition: background-color 0.25s ease, color 0.25s ease;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .soft-card {
       background-color: var(--bg-card);
       border: 1px solid var(--border-color);
       box-shadow: var(--shadow-card);
-      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.2s ease;
+      contain: layout style;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
     .soft-sub {
@@ -81,7 +83,18 @@
     .soft-header {
       background-color: var(--bg-header);
       border-bottom: 1px solid var(--border-color);
-      backdrop-filter: blur(12px);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      transform: translateZ(0);
+    }
+
+    .perf-section {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 520px;
+    }
+
+    body.is-scrolling canvas,
+    body.is-scrolling tbody {
+      pointer-events: none !important;
     }
 
     .soft-input {
@@ -128,6 +141,9 @@
       box-shadow: 0 1px 4px rgba(13, 148, 136, 0.25);
     }
 
+    .custom-scroll {
+      overscroll-behavior: contain;
+    }
     .custom-scroll::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -195,8 +211,18 @@
         </button>
       </div>
 
-      <!-- Actions & Theme Toggle -->
-      <div class="flex items-center gap-2">
+      <!-- Actions, Page Switcher & Theme Toggle -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1 soft-sub p-1 rounded-xl">
+          <button onclick="switchPage('dashboard')" id="nav-page-dashboard" class="px-3 py-1 rounded-lg bg-teal-600 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+            <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
+            <span>หน้า Dashboard</span>
+          </button>
+          <button onclick="switchPage('analysis')" id="nav-page-analysis" class="px-3 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-violet-700 dark:hover:text-violet-300 text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-violet-600 dark:text-violet-400"></i>
+            <span>หน้าวิเคราะห์ AI / ก้างปลา</span>
+          </button>
+        </div>
         <button onclick="toggleTheme()" id="btnTheme" class="px-3 py-1.5 rounded-xl soft-sub hover:opacity-80 text-xs font-medium flex items-center gap-1.5 transition" title="สลับโทนสีสว่างสบายตา / โทนมืด">
           <i data-lucide="sun-medium" id="themeIcon" class="w-4 h-4 text-amber-600"></i>
           <span id="themeText" class="hidden sm:inline">โทนสว่างสบายตา</span>
@@ -274,13 +300,16 @@
   <!-- Main Content Container -->
   <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
 
+    <!-- PAGE 1: MAIN DASHBOARD OVERVIEW -->
+    <div id="page-dashboard" class="space-y-6">
+
     <!-- Top Cross-Machine Executive Banner (Quick Compare All 4 Sheets) -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="machineCompareBar">
       <!-- Populated dynamically by JS -->
     </section>
 
     <!-- Primary KPI Cards for Active Sheet -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4" id="activeKpiCards">
+    <section class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-4" id="activeKpiCards">
       <!-- Populated dynamically by JS -->
     </section>
 
@@ -443,7 +472,7 @@
     </section>
 
     <!-- Row 3: Interactive Hierarchical Breakdown & Department Weight Table -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 perf-section">
 
       <!-- Left: Complete Hierarchical Tree Table -->
       <div class="lg:col-span-7 soft-card rounded-2xl p-5 flex flex-col">
@@ -534,7 +563,7 @@
     </section>
 
     <!-- Row 4: Full Cross-Machine Matrix Table -->
-    <section class="soft-card rounded-2xl p-5">
+    <section class="soft-card rounded-2xl p-5 perf-section">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
           <h2 class="text-base sm:text-lg font-bold flex items-center gap-2">
@@ -576,6 +605,186 @@
       </div>
     </section>
 
+    </div><!-- END PAGE 1: MAIN DASHBOARD OVERVIEW -->
+
+    <!-- PAGE 2: DEDICATED AI ANALYSIS + PARETO (80/20) + 6M FISHBONE + CAPA PAGE -->
+    <div id="page-analysis" class="space-y-6 hidden">
+    <section id="aiAnalyticsSection" class="space-y-6">
+
+      <!-- Section Banner -->
+      <div class="soft-card rounded-2xl p-5 border-l-4 border-l-violet-600">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-start gap-3">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-violet-600 to-teal-600 flex items-center justify-center text-white shadow-md shrink-0">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-base sm:text-lg font-bold">ศูนย์วิเคราะห์สาเหตุด้วย AI • พาเรโต้ (80/20) • แผนผังก้างปลา (6M)</h2>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-500/12 text-violet-700 dark:text-violet-300 border border-violet-500/25">Corrugator AI Engine</span>
+              </div>
+              <p id="aiSectionSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                วิเคราะห์สาเหตุหลักตามกฎ 80/20 เชื่อมโยงผังก้างปลา 6M และสรุปแนวทางแก้ไขในกระบวนการผลิตอัตโนมัติ
+              </p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="switchPage('dashboard')" class="px-3 py-1.5 rounded-xl soft-sub hover:border-teal-500/50 text-xs font-medium flex items-center gap-1.5 transition">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-teal-600"></i>
+              <span>กลับหน้า Dashboard</span>
+            </button>
+            <a href="#analysis" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl soft-sub hover:border-violet-500/50 text-xs font-medium flex items-center gap-1.5 transition" title="เปิดหน้าวิเคราะห์นี้แยกอีกแท็บ">
+              <i data-lucide="external-link" class="w-3.5 h-3.5 text-violet-600"></i>
+              <span class="hidden sm:inline">เปิดแท็บใหม่</span>
+            </a>
+            <button onclick="copyAiAnalysisReport()" id="btnCopyAiReport" class="px-3 py-1.5 rounded-xl soft-sub hover:border-violet-500/50 text-xs font-medium flex items-center gap-1.5 transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5 text-violet-600"></i>
+              <span id="copyAiReportText">คัดลอกรายงาน AI (LINE/ประชุม)</span>
+            </button>
+            <button onclick="exportCapaCsv()" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-medium flex items-center gap-1.5 shadow-sm transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>ส่งออกแผนแก้ไข (.CSV)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row: Pareto 80/20 Analysis & AI Executive Insights -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left: Pareto (80/20) Chart -->
+        <div class="lg:col-span-7 soft-card rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-base font-bold flex items-center gap-2">
+                  <i data-lucide="bar-chart-2" class="w-5 h-5 text-rose-600"></i>
+                  <span id="paretoChartTitle">แผนภูมิพาเรโต้ (Pareto 80/20 Analysis)</span>
+                </h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">คลิกที่แท่งกราฟเพื่อเจาะลึกสาเหตุนั้นในแผนผังก้างปลา 6M ทันที</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <label class="inline-flex items-center gap-1 text-[11px] cursor-pointer soft-sub px-2 py-1 rounded-lg">
+                  <input type="checkbox" id="chkParetoIncludeDiff" checked onchange="renderParetoChart(parsedSheets[activeSheetKey])" class="rounded text-teal-600 focus:ring-0">
+                  <span>รวม Diff Waste</span>
+                </label>
+                <div class="flex items-center gap-1 soft-sub p-1 rounded-lg text-[11px]">
+                  <button onclick="setParetoScope('all')" id="btnParetoAll" class="px-2 py-0.5 rounded bg-teal-600 text-white font-medium transition">ทุกสาเหตุ</button>
+                  <button onclick="setParetoScope('over_target')" id="btnParetoOver" class="px-2 py-0.5 rounded text-slate-500 hover:text-teal-700 transition">เฉพาะเกินเป้า</button>
+                </div>
+                <div class="flex items-center gap-1 soft-sub p-1 rounded-lg text-[11px]">
+                  <button onclick="setParetoUnit('pct')" id="btnParetoPct" class="px-2 py-0.5 rounded bg-teal-600 text-white font-medium transition">%</button>
+                  <button onclick="setParetoUnit('kg')" id="btnParetoKg" class="px-2 py-0.5 rounded text-slate-500 hover:text-teal-700 transition">Kg</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3 Pareto Vital Few Pills -->
+            <div id="paretoSummaryCards" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-3">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <div class="relative h-[370px] w-full">
+            <canvas id="paretoChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Right: AI Executive Diagnostics & Spike Detection -->
+        <div class="lg:col-span-5 soft-card rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-base font-bold flex items-center gap-2">
+                  <i data-lucide="cpu" class="w-5 h-5 text-violet-600"></i>
+                  <span>บทวิเคราะห์อัจฉริยะจากข้อมูลจริง (AI Diagnostics)</span>
+                </h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">สรุปจุดผิดปกติ กะ/Station เสี่ยง และวันที่ Waste พุ่งสูง</p>
+              </div>
+            </div>
+            <div id="aiSummaryContainer" class="space-y-3">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Top 3 AI 5-Why Drilldown -->
+          <div class="mt-4 pt-3 border-t border-slate-200/70 dark:border-slate-700/70">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2 flex items-center gap-1.5">
+              <i data-lucide="git-branch" class="w-3.5 h-3.5 text-amber-600"></i>
+              <span>AI 5-Why เจาะลึกสาเหตุอันดับต้น</span>
+            </h4>
+            <div id="aiFiveWhyContainer" class="space-y-2 max-h-[255px] overflow-y-auto custom-scroll pr-1">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Interactive 6M Ishikawa Fishbone Diagram -->
+      <div class="soft-card rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold flex items-center gap-2">
+              <i data-lucide="git-merge" class="w-5 h-5 text-teal-600"></i>
+              <span id="fishboneTitle">แผนผังก้างปลา (Fishbone 6M Ishikawa Diagram)</span>
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              แสดงรากสาเหตุแยกตาม 6M (Machine • Material • Method • Man • Measurement • Management) — เลือกหัวข้อปัญหาหรือคลิกแท่งกราฟพาเรโต้เพื่อเจาะลึก
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs text-slate-500">เลือกปัญหาที่ต้องการวิเคราะห์:</span>
+            <select id="fishboneProblemSelect" onchange="onFishboneSelectChange()" class="soft-input text-xs rounded-xl px-3 py-1.5 font-medium focus:outline-none focus:ring-2 focus:ring-violet-500/40 max-w-xs sm:max-w-sm">
+              <option value="__OVERVIEW__">ภาพรวมของเสียเกินเป้า (All Over-Target Waste)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="fishboneSvgContainer" class="w-full overflow-x-auto custom-scroll rounded-xl border border-slate-200/80 dark:border-slate-700/80 p-2" style="background-color: var(--bg-sub);">
+          <!-- Responsive SVG populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Prioritized CAPA Process Improvement Action Plan -->
+      <div class="soft-card rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold flex items-center gap-2">
+              <i data-lucide="clipboard-check" class="w-5 h-5 text-emerald-600"></i>
+              <span>แผนแก้ไขและปรับปรุงกระบวนการผลิต (AI Process Improvement &amp; CAPA Plan)</span>
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              จัดลำดับความสำคัญจากกฎ 80/20 พร้อมแนวทางแก้ไขเชิงวิศวกรรม หน่วยงานรับผิดชอบ และประมาณการลดของเสีย (Kg / %) หากควบคุมได้ตาม Target
+            </p>
+          </div>
+          <div id="capaTotalImpactBadge" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <div class="overflow-x-auto custom-scroll rounded-xl border border-slate-200 dark:border-slate-700/80">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="border-b border-slate-200 dark:border-slate-700" style="background-color: var(--table-header);">
+              <tr>
+                <th class="py-3 px-3 font-semibold text-center w-20">ระดับ</th>
+                <th class="py-3 px-3 font-semibold">สาเหตุของเสีย / กลุ่ม 6M</th>
+                <th class="py-3 px-3 text-right font-semibold">Actual / Target (Diff)</th>
+                <th class="py-3 px-3 font-semibold">แนวทางแก้ไขในกระบวนการ (Corrective &amp; Preventive Action)</th>
+                <th class="py-3 px-3 font-semibold text-center">ผู้รับผิดชอบ</th>
+                <th class="py-3 px-3 text-right font-semibold">โอกาสลดได้ (Saving)</th>
+              </tr>
+            </thead>
+            <tbody id="capaTableBody" class="divide-y divide-slate-200/70 dark:divide-slate-700/50">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+    </div><!-- END PAGE 2: DEDICATED AI ANALYSIS PAGE -->
+
   </main>
 
   <!-- Footer -->
@@ -590,53 +799,53 @@
   <script>
     window.FALLBACK_SHEETS_DATA = {
       "status": "ok",
-      "timestamp": "2026-11-28 15:53:04",
+      "timestamp": "2026-11-30 09:27:00",
       "source": "live",
-      "hash": "4ae7abe619ba30772ecb45d71195b537",
+      "hash": "3f978e791c6bfe58509b967f38247be7",
       "sheets": {
         "ALL": [
-          "วันที่,27/11/2026,ถึงวันที่,27/11/2026,,,,,,,,,,,,,,,,,,",
+          "วันที่,1/11/2026,ถึงวันที่,29/11/2026,,,,,,,,,,,,,,,,,,",
           ",,, ,,,,,,,,,,,,,,,,,,",
           ",TOTAL,,,,,,,,,,,,,TOTAL,,BHS,,YUELI,,ISOWA,",
           ",,Target,Actual,,,,,,,,,,,Target,Actual,Target,Actual,Target,Actual,Target,Actual",
-          ",All Waste ,11.00%,11.64%,,,,,,,,,,All Waste ,11.16%,11.64%,11.00%,11.34%,11.00%,12.21%,10.50%,3.26%",
-          ",All Waste Totel,11.00%,11.53%,ช่องนี้,,Waste ,Target,Actual ALL,Actual ISOWA,Actual BHS,Actual YUELI,,All Waste BHS,,,11.00%,10.93%,11.00%,11.81%,10.50%,2.80%",
-          ",ไม่รวม Diff Waste,11.00%,12.70%,,,,,,,,,,,,,,,,,,",
-          ",Waste PD,5.00%,5.20%, ,,Waste Production,5.00%,5.20%,4.11%,4.72%,5.38%,,Waste PD,5.00%,5.20%,5.00%,4.72%,5.00%,5.38%,5.00%,4.11%",
-          ",เศษติดแกน-ผลิต,0.15%,0.06%,,,Waste Planning,3.50%,3.62%,3.46%,3.66%,3.43%,,เศษติดแกน-ผลิต,0.15%,0.06%,0.15%,0.03%,0.15%,0.06%,0.15%,0.64%",
-          ",รอยต่อออร์เดอร์,0.21%,0.10%,,,Waste RM,1.58%,2.43%,1.00%,1.77%,1.77%,,รอยต่อออร์เดอร์,0.21%,0.10%,0.20%,0.07%,0.20%,0.21%,0.16%,0.00%",
-          ",Web,0.14%,0.14%,,,Waste Maketting,0.04%,0.066%,0.00%,0.01%,0.03%,,Web,0.14%,0.14%,0.15%,0.06%,0.15%,0.13%,0.17%,1.42%",
-          ",Def,1.10%,1.24%,,,Diff waste,0.85%,-1.06%,-5.31%,1.15%,1.59%,,Def,1.10%,1.24%,1.10%,0.97%,1.10%,1.22%,1.10%,0.65%",
-          ",NCP,2.00%,1.92%,,,Waste FG+LTS,0.03%,0.16%,0.00%,0.03%,0.01%,,NCP,2.00%,1.92%,2.00%,2.00%,2.00%,1.71%,2.40%,1.38%",
-          ",สันนูนตรงสเปค,0.15%,0.03%,,,ภาพรวมWaste,11.00%,11.64%,3.26%,10.93%,11.81%,,สันนูนตรงสเปค,0.15%,0.03%,0.15%,0.02%,0.15%,0.09%,0.15%,0.00%",
-          ",งานเหลือโอเอ็ม,0.05%,0.00%,,,,,,,,,,งานเหลือโอเอ็ม,0.05%,0.00%,0.05%,0.00%,0.05%,0.00%,0.05%,0.00%",
-          ",ของเหลือ,1.01%,1.67%,,,,,,,,,,ของเหลือ,1.01%,1.67%,1.01%,1.44%,1.01%,1.41%,0.66%,0.00%",
-          ",Conveyor,0.03%,0.00%,,,,,,,,,,Conveyor,0.03%,0.00%,0.03%,0.00%,0.03%,0.01%,0.00%,0.00%",
-          ",Reject QC,0.09%,0.03%,,,,,,,,,,Reject QC,0.09%,0.03%,0.09%,0.12%,0.09%,0.52%,0.09%,0.00%",
-          ",QC TEST,0.07%,0.02%,Plant,,,,Waste Production,\"14,751\",5.20%,,,QC TEST,0.07%,0.02%,0.02%,0.00%,0.02%,0.01%,0.02%,0.00%",
-          ",QC TEST,,0.09%,Actual,Target,diff,,Waste Planning,\"10,261\",3.62%,,,QC TEST CANTER,,0.09%,0.03%,0.00%,0.03%,0.00%,0.03%,0.01%",
-          ",เศษจากการ Test,,0.00%,5.20%,5.00%,0.20%,,Waste RM,\"6,875\",2.43%,,,เศษจากการ Test,,0.00%,0.02%,0.00%,0.02%,0.00%,0.02%,0.00%",
-          ",Waste PL,3.50%,3.62%,Supply Chain,,,,Waste Maketting,187,0.07%,,,Waste PL,3.50%,3.62%,3.50%,3.66%,3.50%,3.43%,2.85%,3.46%",
-          ",เศษ Trim,0.05%,0.11%,Actual,Target,diff,,Waste FG+LTS,457,0.16%,,,เศษ Trim,0.05%,0.11%,0.05%,0.11%,0.05%,0.14%,0.05%,0.00%",
-          ",เศษไซโล,3.45%,3.51%,6.21%,5.11%,1.09%,,Diff waste,\"-3,013\",-1.06%,,,เศษไซโล,3.45%,3.51%,3.45%,3.56%,3.45%,3.29%,3.45%,3.46%",
-          ",ของเสียวางแผน,0.00%,0.00%,,,,,ปรับ Stock,\"3,479.00\",1.23%,,,ของเสียวางแผน,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%",
-          ",Waste RM,1.58%,2.43%,,,,,SUM,\"32,997\",11.64%,,,Waste RM,1.58%,2.43%,1.58%,1.77%,1.58%,1.77%,1.58%,1.00%",
+          ",All Waste ,11.00%,11.56%,,,,,,,,,,All Waste ,11.16%,11.56%,11.00%,11.34%,11.00%,12.21%,10.50%,#DIV/0!",
+          ",All Waste Totel,11.00%,11.55%,ช่องนี้,,Waste ,Target,Actual ALL,Actual ISOWA,Actual BHS,Actual YUELI,,All Waste BHS,,,11.00%,10.93%,11.00%,11.79%,10.50%,#DIV/0!",
+          ",ไม่รวม Diff Waste,11.00%,9.94%,,,,,,,,,,,,,,,,,,",
+          ",Waste PD,5.00%,4.94%, ,,Waste Production,5.00%,4.94%,#DIV/0!,4.72%,5.33%,,Waste PD,5.00%,4.94%,5.00%,4.72%,5.00%,5.33%,5.00%,#DIV/0!",
+          ",เศษติดแกน-ผลิต,0.15%,0.06%,,,Waste Planning,3.50%,3.40%,#DIV/0!,3.66%,3.42%,,เศษติดแกน-ผลิต,0.15%,0.06%,0.15%,0.03%,0.15%,0.06%,0.15%,#DIV/0!",
+          ",รอยต่อออร์เดอร์,0.21%,0.14%,,,Waste RM,1.58%,1.88%,#DIV/0!,1.77%,1.78%,,รอยต่อออร์เดอร์,0.21%,0.14%,0.20%,0.07%,0.20%,0.21%,0.16%,#DIV/0!",
+          ",Web,0.14%,0.10%,,,Waste Maketting,0.04%,0.018%,#DIV/0!,0.01%,0.03%,,Web,0.14%,0.10%,0.15%,0.06%,0.15%,0.13%,0.17%,#DIV/0!",
+          ",Def,1.10%,1.06%,,,Diff waste,0.85%,1.61%,#DIV/0!,1.15%,1.64%,,Def,1.10%,1.06%,1.10%,0.97%,1.10%,1.22%,1.10%,#DIV/0!",
+          ",NCP,2.00%,1.85%,,,Waste FG+LTS,0.03%,0.02%,#DIV/0!,0.03%,0.01%,,NCP,2.00%,1.85%,2.00%,2.00%,2.00%,1.70%,2.40%,#DIV/0!",
+          ",สันนูนตรงสเปค,0.15%,0.06%,,,ภาพรวมWaste,11.00%,11.56%,#DIV/0!,10.93%,11.79%,,สันนูนตรงสเปค,0.15%,0.06%,0.15%,0.02%,0.15%,0.10%,0.15%,#DIV/0!",
+          ",งานเหลือโอเอ็ม,0.05%,0.00%,,,,,,,,,,งานเหลือโอเอ็ม,0.05%,0.00%,0.05%,0.00%,0.05%,0.00%,0.05%,#DIV/0!",
+          ",ของเหลือ,1.01%,1.33%,,,,,,,,,,ของเหลือ,1.01%,1.33%,1.01%,1.44%,1.01%,1.40%,0.66%,#DIV/0!",
+          ",Conveyor,0.03%,0.01%,,,,,,,,,,Conveyor,0.03%,0.01%,0.03%,0.00%,0.03%,0.01%,0.00%,#DIV/0!",
+          ",Reject QC,0.09%,0.33%,,,,,,,,,,Reject QC,0.09%,0.33%,0.09%,0.12%,0.09%,0.47%,0.09%,#DIV/0!",
+          ",QC TEST,0.07%,0.01%,Plant,,,,Waste Production,\"359,986\",4.95%,,,QC TEST,0.07%,0.01%,0.02%,0.00%,0.02%,0.01%,0.02%,#DIV/0!",
+          ",QC TEST,,0.00%,Actual,Target,diff,,Waste Planning,\"247,780\",3.40%,,,QC TEST CANTER,,0.00%,0.03%,0.00%,0.03%,0.00%,0.03%,0.01%",
+          ",เศษจากการ Test,,0.00%,4.94%,5.00%,-0.06%,,Waste RM,\"136,407\",1.87%,,,เศษจากการ Test,,0.00%,0.02%,0.00%,0.02%,0.00%,0.02%,0.00%",
+          ",Waste PL,3.50%,3.40%,Supply Chain,,,,Waste Maketting,\"1,308\",0.02%,,,Waste PL,3.50%,3.40%,3.50%,3.66%,3.50%,3.42%,2.85%,#DIV/0!",
+          ",เศษ Trim,0.05%,0.11%,Actual,Target,diff,,Waste FG+LTS,\"1,350\",0.02%,,,เศษ Trim,0.05%,0.11%,0.05%,0.11%,0.05%,0.15%,0.05%,#DIV/0!",
+          ",เศษไซโล,3.45%,3.29%,5.30%,5.11%,0.19%,,Diff waste,\"117,280\",1.61%,,,เศษไซโล,3.45%,3.29%,3.45%,3.56%,3.45%,3.27%,3.45%,#DIV/0!",
+          ",ของเสียวางแผน,0.00%,0.00%,,,,,ปรับ Stock,\"-20,750.00\",-0.32%,,,ของเสียวางแผน,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,#DIV/0!",
+          ",Waste RM,1.58%,1.88%,,,,,SUM,\"843,361\",11.55%,,,Waste RM,1.58%,1.88%,1.58%,1.77%,1.58%,1.78%,1.58%,#DIV/0!",
           ",ม้วนสกปรก(คราบน้ำมัน),0.01%,0.00%,,,,,,,,,,ม้วนสกปรก(คราบน้ำมัน),0.01%,0.00%,0.01%,0.00%,0.01%,0.00%,0.07%,0.00%",
-          ",ตัดก่อนคลังม้วน,0.56%,0.60%,,,,,,,,,,ตัดก่อนคลังม้วน,0.56%,0.60%,0.56%,0.73%,0.56%,0.78%,0.50%,0.54%",
-          ",ตัดก่อนผลิต,,0.00%,-0.04%,0.56%,,,,,,,,ตัดก่อนผลิต,,0.00%,,0.00%,,0.00%,,0.00%",
-          ",ตัดก่อนคลังม้วน เต็ม,,0.10%,,,,,,,,,,ตัดก่อนคลังม้วน เต็ม,,0.10%,,0.00%,,0.00%,,0.01%",
-          ",เศษติดแกน+แกน,0.60%,0.43%,1.15%,,,,,,,,,เศษติดแกน+แกน,0.00%,0.43%,,0.13%,,0.07%,,0.00%",
-          ",แกน-ผลิต,,0.52%,,,,,,,,,,แกน-ผลิต,0.38%,0.52%,0.38%,0.31%,0.38%,0.22%,0.38%,0.00%",
-          ",เศษติดแกน-คลัง,,0.20%,,,,,,,,,,เศษติดแกน-คลัง,0.22%,0.20%,0.22%,0.19%,0.22%,0.30%,0.22%,0.00%",
-          ",กรอม้วน,0.38%,0.57%,,,,,,,,,,กรอม้วน,0.38%,0.57%,0.38%,0.34%,0.38%,0.34%,0.38%,0.39%",
+          ",ตัดก่อนคลังม้วน,0.56%,0.73%,,,,,,,,,,ตัดก่อนคลังม้วน,0.56%,0.73%,0.56%,0.73%,0.56%,0.77%,0.50%,#DIV/0!",
+          ",ตัดก่อนผลิต,,0.00%,-0.17%,0.56%,,,,,,,,ตัดก่อนผลิต,,0.00%,,0.00%,,0.00%,,#DIV/0!",
+          ",ตัดก่อนคลังม้วน เต็ม,,0.00%,,,,,,,,,,ตัดก่อนคลังม้วน เต็ม,,0.00%,,0.00%,,0.00%,,0.01%",
+          ",เศษติดแกน+แกน,0.60%,0.10%,0.73%,,,,,,,,,เศษติดแกน+แกน,0.00%,0.10%,,0.13%,,0.09%,,#DIV/0!",
+          ",แกน-ผลิต,,0.41%,,,,,,,,,,แกน-ผลิต,0.38%,0.41%,0.38%,0.31%,0.38%,0.22%,0.38%,#DIV/0!",
+          ",เศษติดแกน-คลัง,,0.22%,,,,,,,,,,เศษติดแกน-คลัง,0.22%,0.22%,0.22%,0.19%,0.22%,0.29%,0.22%,#DIV/0!",
+          ",กรอม้วน,0.38%,0.35%,,,,,,,,,,กรอม้วน,0.38%,0.35%,0.38%,0.34%,0.38%,0.35%,0.38%,0.57%",
           ",ม้วนปลวกกิน/แกนบี้,0.01%,0.00%,,,,,,,,,,ม้วนปลวกกิน/แกนบี้,0.01%,0.00%,0.01%,0.00%,0.01%,0.00%,0.01%,0.00%",
-          ",แกนบี้,,0.00%,,,,,,,,,,แกนบี้,,,,,,,,",
+          ",แกนบี้,,0.02%,,,,,,,,,,แกนบี้,,,,,,,,",
           ",ม้วนปลวกกิิน,,0.00%,,,,,,,,,,ม้วนปลวกกิิน,,,,,,,,",
-          ",ม้วนกระแทก,,0.00%,,,,,,,,,,ม้วนกระแทก,,,,,,,,",
+          ",ม้วนกระแทก,,0.02%,,,,,,,,,,ม้วนกระแทก,,,,,,,,",
           ",รอยต่อ/รอยยับ (ม้วนกรอ),0.00%,0.00%,,,,,,,,,,รอยต่อ/รอยยับ (ม้วนกรอ),0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%",
-          ",ม้วนหัวแตก,0.005%,0.00%,,,,,,,,,,ม้วนหัวแตก,0.005%,0.00%,0.005%,0.02%,0.005%,0.02%,0.005%,0.00%",
-          ",ม้วนหัวแตก (ผลิต),,,,,,,,,,,,ม้วนหัวแตก (ผลิต),,,,0.00%,,0.00%,,0.00%",
-          ",ม้วนเปียกน้ำ,0.00%,0.00%,,,,,,,,,,ม้วนเปียกน้ำ,0.00%,0.00%,0.00%,0.01%,0.00%,0.01%,0.00%,0.06%",
+          ",ม้วนหัวแตก,0.005%,0.01%,,,,,,,,,,ม้วนหัวแตก,0.005%,0.01%,0.005%,0.02%,0.005%,0.01%,0.005%,0.00%",
+          ",ม้วนหัวแตก (ผลิต),,,,,,,,,,,,ม้วนหัวแตก (ผลิต),,,,0.00%,,0.00%,,#DIV/0!",
+          ",ม้วนเปียกน้ำ,0.00%,0.01%,,,,,,,,,,ม้วนเปียกน้ำ,0.00%,0.01%,0.00%,0.01%,0.00%,0.01%,0.00%,0.00%",
           ",Waste PU,0.02%,0.00%,,,,,,,,,,Waste PU,0.020%,0.00%,0.02%,0.00%,0.02%,0.00%,0.02%,0.00%",
           ",กระดาษฉีกขาดจาก Sup,0.02%,0.00%,,,,,,,,,,กระดาษฉีกขาดจาก Sup,0.015%,0.00%,0.02%,0.00%,0.02%,0.00%,0.02%,0.00%",
           ",กระดาษรองตู้ Sup,0.00%,0.00%,,,,,,,,,,กระดาษรองตู้ Sup,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%",
@@ -644,20 +853,20 @@
           ",เครม SUP HTP,0.00%,0.00%,,,,,,,,,,เครม SUP HTP,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%",
           ",สันนูนเกินสเปค,0.01%,0.00%,,,,,,,,,,สันนูนเกินสเปค,0.01%,0.00%,0.01%,0.00%,0.01%,0.00%,0.01%,0.00%",
           ",เครม SUP ต่างประเทศ,0.00%,0.00%,,,,,,,,,,เครม SUP ต่างประเทศ,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%",
-          ",Waste WH,0.01%,0.14%,,,,,,,,,,Waste WH,0.01%,0.14%,0.01%,0.00%,0.01%,0.00%,0.01%,0.00%",
-          ",ของเสียคลังFG,0.01%,0.01%,WH+FG,,,,,,,,,ของเสียคลังFG,0.01%,0.01%,0.01%,0.00%,0.01%,0.00%,0.01%,0.00%",
-          ",ซ่อมงานผิดพลาด,0.00%,0.00%,0.161%,,,,,,,,,ซ่อมงานผิดพลาด,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%",
-          ",งาน CT ผ่าเสีย/ทับเส้นผิด,0.00%,0.00%,,,,,,,,,,งาน CT ผ่าเสีย/ทับเส้นผิด,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%",
-          ",เศษVA,0.00%,0.14%,,,,,,,,,,เศษVA,0.00%,0.14%,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%",
-          ",Waste LTS,0.02%,0.02%,,,,,,,,,,Waste LTS,0.02%,0.02%,0.02%,0.02%,0.02%,0.01%,0.02%,0.00%",
-          ",ของเสีย จัดส่ง/LTS,0.01%,0.00%,,,,,,,,,,ของเสีย จัดส่ง/LTS,0.01%,0.00%,0.01%,0.00%,0.01%,0.000%,0.01%,0.00%",
-          ",Reject จัดส่ง/LTS,0.01%,0.02%,,,,,,,,,,Reject จัดส่ง/LTS,0.01%,0.02%,0.01%,0.02%,0.01%,0.010%,0.01%,0.00%",
-          ",Waste MK,0.04%,0.066%,,,,,,,,,,Waste MK,0.04%,0.07%,0.04%,0.01%,0.04%,0.03%,0.04%,0.00%",
-          ",ลูกค้ายกเลิก,0.00%,0.00%,,,,,,,,,,ลูกค้ายกเลิก,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%",
-          ",งานตัดจบ,0.00%,0.00%,,,,,,,,,,งานตัดจบ,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%",
-          ",Reject ตลาด เปิดผิด size//ผิดลอน//สร้าง Item ผิด,0.04%,0.00%,,,,,,,,,,Reject ตลาด เปิดผิด size//ผิดลอน//สร้าง Item ผิด,0.04%,0.00%,0.04%,0.00%,0.04%,0.03%,0.04%,0.00%",
-          ",MKT ตัวอย่าง,0.00%,0.07%,,,,,,,,,,MKT ตัวอย่าง,0.00%,0.07%,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%",
-          ",Diff waste,1.01%,-1.06%,,,,,,,,,,Diff waste,1.01%,-1.06%,0.85%,1.15%,0.85%,1.59%,1.00%,-5.31%",
+          ",Waste WH,0.01%,0.00%,,,,,,,,,,Waste WH,0.01%,0.00%,0.01%,0.00%,0.01%,0.00%,0.01%,#DIV/0!",
+          ",ของเสียคลังFG,0.01%,0.00%,WH+FG,,,,,,,,,ของเสียคลังFG,0.01%,0.00%,0.01%,0.00%,0.01%,0.00%,0.01%,#DIV/0!",
+          ",ซ่อมงานผิดพลาด,0.00%,0.00%,0.019%,,,,,,,,,ซ่อมงานผิดพลาด,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,#DIV/0!",
+          ",งาน CT ผ่าเสีย/ทับเส้นผิด,0.00%,0.00%,,,,,,,,,,งาน CT ผ่าเสีย/ทับเส้นผิด,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,#DIV/0!",
+          ",เศษVA,0.00%,0.00%,,,,,,,,,,เศษVA,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,#DIV/0!",
+          ",Waste LTS,0.02%,0.02%,,,,,,,,,,Waste LTS,0.02%,0.02%,0.02%,0.02%,0.02%,0.01%,0.02%,#DIV/0!",
+          ",ของเสีย จัดส่ง/LTS,0.01%,0.00%,,,,,,,,,,ของเสีย จัดส่ง/LTS,0.01%,0.00%,0.01%,0.00%,0.01%,0.000%,0.01%,#DIV/0!",
+          ",Reject จัดส่ง/LTS,0.01%,0.01%,,,,,,,,,,Reject จัดส่ง/LTS,0.01%,0.01%,0.01%,0.02%,0.01%,0.009%,0.01%,#DIV/0!",
+          ",Waste MK,0.04%,0.018%,,,,,,,,,,Waste MK,0.04%,0.02%,0.04%,0.01%,0.04%,0.03%,0.04%,#DIV/0!",
+          ",ลูกค้ายกเลิก,0.00%,0.00%,,,,,,,,,,ลูกค้ายกเลิก,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,#DIV/0!",
+          ",งานตัดจบ,0.00%,0.00%,,,,,,,,,,งานตัดจบ,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,#DIV/0!",
+          ",Reject ตลาด เปิดผิด size//ผิดลอน//สร้าง Item ผิด,0.04%,0.02%,,,,,,,,,,Reject ตลาด เปิดผิด size//ผิดลอน//สร้าง Item ผิด,0.04%,0.02%,0.04%,0.00%,0.04%,0.03%,0.04%,#DIV/0!",
+          ",MKT ตัวอย่าง,0.00%,0.00%,,,,,,,,,,MKT ตัวอย่าง,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,0.00%,#DIV/0!",
+          ",Diff waste,1.01%,1.61%,,,,,,,,,,Diff waste,1.01%,1.61%,0.85%,1.15%,0.85%,1.64%,1.00%,#DIV/0!",
           ",BHS Shift-A,,,,,BHS Shift-B,,,,,,,,,,,,,,,",
           ",,Target,Actual,,,,Target,Actual,,,,,,,,,,,,,",
           ",Waste PD,4.85%,,,,Waste PD,4.85%,,,,,,,,,,,,,,",
@@ -676,21 +885,21 @@
           ",,,,,,,,,,,,,,,,,,,,,",
           ",ปรับ Stock เศษแผ่นกระดาษลูกฟูก,,0.00%,,,,,,,,,,,,,,,,,,",
           ",ปรับ Stock แกน,,0.00%,,,,,,,,,,,,,,,,,,",
-          ",รับคืนรองเลท(ตีมือ),,1.23%,,,,,,,,,,,,,,,,,,",
+          ",รับคืนรองเลท(ตีมือ),,0.04%,,,,,,,,,,,,,,,,,,",
           ",รับคืนรองเลท(พันฟิล์ม),,0.00%,,,,,,,,,,,,,,,,,,",
           ",รับคืนรองเลท(รัดเชือก),,0.00%,,,,,,,,,,,,,,,,,,",
-          ",ปรับ Stockรองเลท(ตีมือ),,0.00%,,,,,,,,,,,,,,,,,,",
-          ",ปรับ Stockรองเลท(พันฟิล์ม),,0.00%,,,,,,,,,,,,,,,,,,",
-          ",ปรับ Stockรองเลท(รัดเชือก),,0.00%,,,,,,,,,,,,,,,,,,",
-          ",รับคืนรองเลท LTS(กั้นรถ),,0.00%,,,,,,,,,,,,,,,,,,",
-          ",ปรับ Stockรองเลท LTS(กั้นรถ),,0.00%,,,,,,,,,,,,,,,,,,",
-          ",รองเลท(ตลาด Support ลูกค้า),,0.00%,,,,,,,,,,,,,,,,,,",
-          ",,,1.23%,,,,,,,,,,,,,,,,,,",
+          ",ปรับ Stockรองเลท(ตีมือ),,-0.01%,,,,,,,,,,,,,,,,,,",
+          ",ปรับ Stockรองเลท(พันฟิล์ม),,-0.01%,,,,,,,,,,,,,,,,,,",
+          ",ปรับ Stockรองเลท(รัดเชือก),,-0.16%,,,,,,,,,,,,,,,,,,",
+          ",รับคืนรองเลท LTS(กั้นรถ),,-0.01%,,,,,,,,,,,,,,,,,,",
+          ",ปรับ Stockรองเลท LTS(กั้นรถ),,-0.02%,,,,,,,,,,,,,,,,,,",
+          ",รองเลท(ตลาด Support ลูกค้า),,-0.16%,,,,,,,,,,,,,,,,,,",
+          ",,,-0.32%,,,,,,,,,,,,,,,,,,",
           ",,,,,,,,,,,,,,,,,,,,,",
           ",,,,,,,,,,,,,,,,,,,,,",
           ",Waste Shift-A  ,,Target,Actual,,Waste Shift-B ,,Target,Actual,,,,,,,,,,,,",
           ",,,,,,,,,,,,,,,,,,,,,",
-          ",Station SF-C,M1,0.60%,0.49%,,Station SF-C,M1,0.60%,0.60%,,,,,,,,,,,,",
+          ",Station SF-C,M1,0.60%,0.48%,,Station SF-C,M1,0.60%,0.59%,,,,,,,,,,,,",
           ",,M2,,,,,M2,,,,,,,,,,,,,,",
           ",,SF-C,,,,,SF-C,,,,,,,,,,,,,,",
           ",Station SF-A,M1,,,,Station SF-A,M1,,,,,,,,,,,,,,",
@@ -699,136 +908,136 @@
           ",Station SF-E,M1,,,,Station SF-E,M1,,,,,,,,,,,,,,",
           ",,M2,,,,,M2,,,,,,,,,,,,,,",
           ",,SF-C,,,,,SF-C,,,,,,,,,,,,,,",
-          ",Station SF-B,M3,0.20%,0.11%,,Station SF-B,M3,0.20%,0.12%,,,,,,,,,,,,",
+          ",Station SF-B,M3,0.20%,0.11%,,Station SF-B,M3,0.20%,0.13%,,,,,,,,,,,,",
           ",,M4,,,,,M4,,,,,,,,,,,,,,",
           ",,SF-B,,,,,SF-B,,,,,,,,,,,,,,",
-          ",Station Double,M5,0.60%,0.55%,,Station DF,M5,0.60%,0.43%,,,,,,,,,,,,",
+          ",Station Double,M5,0.60%,0.55%,,Station DF,M5,0.60%,0.44%,,,,,,,,,,,,",
           ",,GU,,,,,GU,,,,,,,,,,,,,,",
           ",,DF,,,,,Double,,,,,,,,,,,,,,",
-          ",Station control,Slitter,0.20%,0.25%,,Station control,Slitter,0.20%,0.25%,,,,,,,,,,,,",
+          ",Station control,Slitter,0.20%,0.26%,,Station control,Slitter,0.20%,0.26%,,,,,,,,,,,,",
           ",,Cut-off,,,,,Cut-off,,,,,,,,,,,,,,",
-          ",Station stacker,Stacker,0.10%,0.14%,,Station stacker,Stacker,0.10%,0.15%,,,,,,,,,,,,",
+          ",Station stacker,Stacker,0.10%,0.15%,,Station stacker,Stacker,0.10%,0.15%,,,,,,,,,,,,",
           ",,,,,,,,,,,,,,,,,,,,,",
           ",,,,,,,,,,,,,,,,,,,,,",
-          ",Consumtion,\"3,016,404\",,,,Consumtion,\"3,032,050\",,\"6,048,454\",\"6,048,454\",,,,,,,,,,,",
+          ",Consumtion,\"3,125,293\",,,,Consumtion,\"3,162,138\",,\"6,287,431\",\"6,287,431\",,,,,,,,,,,",
           ",A,,Totel,,,B,,Totel,,,,,,,,,,,,,",
-          ",DB,M5,\"16,502\",,,DB,M5,\"13,030\",,,,,,,,,,,,,",
-          ",DRY_END,Slitter,\"7,599\",,,DRY_END,Slitter,\"7,595\",,,,,,,,,,,,,",
-          ",QC,Supplier,180,,,QC,Supplier,285,,,,,,,,,,,,,",
-          ",SB,M3-M4,\"3,387\",,,SB,M3-M4,\"3,721\",,,,,,,,,,,,,",
-          ",SC,Slitter,\"14,700\",,,SC,Slitter,\"18,263\",,,,,,,,,,,,,",
+          ",DB,M5,\"17,081\",,,DB,M5,\"14,044\",,,,,,,,,,,,,",
+          ",DRY_END,Slitter,\"8,037\",,,DRY_END,Slitter,\"8,118\",,,,,,,,,,,,,",
+          ",QC,Supplier,201,,,QC,Supplier,285,,,,,,,,,,,,,",
+          ",SB,M3-M4,\"3,476\",,,SB,M3-M4,\"3,973\",,,,,,,,,,,,,",
+          ",SC,Slitter,\"14,860\",,,SC,Slitter,\"18,706\",,,,,,,,,,,,,",
           ",SA,M1-M2,0,,,SA,M1-M2,0,,,,,,,,,,,,,",
-          ",STACKER,Stacker,\"4,348\",,,STACKER,Stacker,\"4,612\",,,,,,,,,,,,,",
+          ",STACKER,Stacker,\"4,565\",,,STACKER,Stacker,\"4,705\",,,,,,,,,,,,,",
           ",SE,M1-M2,0,,,SE,M1-M2,0,,,,,,,,,,,,,",
-          ",,Sum,\"46,716\",,,,Sum,\"47,506\",\"94,222\",,,,,,,,,,,,",
-          ",,%,1.55%,,,,%,1.57%,1.56%,,,,,,,,,,,,",
+          ",,Sum,\"48,220\",,,,Sum,\"49,831\",\"98,051\",,,,,,,,,,,,",
+          ",,%,1.54%,,,,%,1.58%,1.56%,,,,,,,,,,,,",
           ",,,,,,,,,,,,,,,,,,,,,",
           ",,,TOTEL,CANTER,% TOTEL,% CANTER,,,,,,,,,,,,,,,",
           ",MKT,ลูกค้ายกเลิก,0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
-          ",MKT,งานตัดจบ,0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
-          ",MKT,Reject ตลาด เปิดผิด size//ผิดลอน//สร้าง Item ผิด,0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
-          ",MKT,รองเลท(ตลาด Support ลูกค้า),0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
-          ",MKT,MKT ตัวอย่าง,187.00,0.00,0.07%,0.00%,,,,,,,,,,,,,,,",
+          ",MKT,งานตัดจบ,64.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
+          ",MKT,Reject ตลาด เปิดผิด size//ผิดลอน//สร้าง Item ผิด,\"1,244.00\",0.00,0.02%,0.00%,,,,,,,,,,,,,,,",
+          ",MKT,รองเลท(ตลาด Support ลูกค้า),\"-11,548.00\",0.00,-0.16%,0.00%,,,,,,,,,,,,,,,",
+          ",MKT,MKT ตัวอย่าง,0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
           ",MKT,ของแถม(NCP),0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
           ",PU,กระดาษฉีกขาดจาก Sup,0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
-          ",PU,กระดาษรองตู้ Sup,0.00,68.00,0.00%,0.02%,,,,,,,,,,,,,,,",
-          ",PU,สันนูนเกินสเปค,0.00,79.00,0.00%,0.03%,,,,,,,,,,,,,,,",
+          ",PU,กระดาษรองตู้ Sup,68.00,68.00,0.00%,0.00%,,,,,,,,,,,,,,,",
+          ",PU,สันนูนเกินสเปค,79.00,79.00,0.00%,0.00%,,,,,,,,,,,,,,,",
           ",PU,เครม SUP ต่างประเทศ,0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
           ",PU,เครม SUP HTP,0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
-          ",PU,เครม SUP,0.00,140.00,0.00%,0.05%,,,,,,,,,,,,,,,",
-          ",PLAN,เศษ Trim,309.00,0.00,0.11%,0.00%,,,,,,,,,,,,,,,",
-          ",PLAN,เศษไซโล,\"9,952.00\",0.00,3.51%,0.00%,,,,,,,,,,,,,,,",
+          ",PU,เครม SUP,140.00,140.00,0.00%,0.00%,,,,,,,,,,,,,,,",
+          ",PLAN,เศษ Trim,\"8,295.00\",0.00,0.11%,0.00%,,,,,,,,,,,,,,,",
+          ",PLAN,เศษไซโล,\"239,485.00\",0.00,3.29%,0.00%,,,,,,,,,,,,,,,",
           ",PLAN,ของเสียวางแผน,0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
-          ",PD,เศษติดแกน-ผลิต,165.00,0.00,0.06%,0.00%,,,,,,,,,,,,,,,",
+          ",PD,เศษติดแกน-ผลิต,\"4,265.00\",0.00,0.06%,0.00%,,,,,,,,,,,,,,,",
           ",PD,ตัดก่อนผลิต,0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
-          ",PD,แกน-ผลิต,\"1,475.00\",\"7,875.00\",0.52%,2.78%,,,,,,,,,,,,,,,",
-          ",PD,รอยต่อออร์เดอร์,274.00,0.00,0.10%,0.00%,,,,,,,,,,,,,,,",
-          ",PD,Web,390.00,0.00,0.14%,0.00%,,,,,,,,,,,,,,,",
-          ",PD,Def,\"3,523.00\",0.00,1.24%,0.00%,,,,,,,,,,,,,,,",
-          ",PD,NCP,\"5,438.00\",0.00,1.92%,0.00%,,,,,,,,,,,,,,,",
-          ",PD,สันนูนตรงสเปค,87.00,0.00,0.03%,0.00%,,,,,,,,,,,,,,,",
+          ",PD,แกน-ผลิต,\"29,859.00\",\"7,875.00\",0.41%,0.11%,,,,,,,,,,,,,,,",
+          ",PD,รอยต่อออร์เดอร์,\"9,976.00\",0.00,0.14%,0.00%,,,,,,,,,,,,,,,",
+          ",PD,Web,\"7,632.00\",0.00,0.10%,0.00%,,,,,,,,,,,,,,,",
+          ",PD,Def,\"77,292.00\",0.00,1.06%,0.00%,,,,,,,,,,,,,,,",
+          ",PD,NCP,\"134,846.00\",0.00,1.85%,0.00%,,,,,,,,,,,,,,,",
+          ",PD,สันนูนตรงสเปค,\"4,066.00\",0.00,0.06%,0.00%,,,,,,,,,,,,,,,",
           ",PD,งานเหลือโอเอ็ม,0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
-          ",PD,ของเหลือ,\"4,747.00\",0.00,1.67%,0.00%,,,,,,,,,,,,,,,",
-          ",ENG,Conveyor,0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
-          ",QC,เศษจากการ Test,0.00,117.00,0.00%,0.04%,,,,,,,,,,,,,,,",
-          ",QC,QC TEST,43.00,243.00,0.02%,0.09%,,,,,,,,,,,,,,,",
-          ",QC,Reject QC,84.00,0.00,0.03%,0.00%,,,,,,,,,,,,,,,",
-          ",RM,ม้วนหัวแตก,0.00,996.00,0.00%,0.35%,,,,,,,,,,,,,,,",
-          ",RM,เศษติดแกน-คลัง,568.00,0.00,0.20%,0.00%,,,,,,,,,,,,,,,",
-          ",RM,ตัดก่อนคลังม้วน,\"1,700.00\",297.00,0.60%,0.10%,,,,,,,,,,,,,,,",
-          ",RM,กรอม้วน,\"1,606.00\",\"21,413.00\",0.57%,7.55%,,,,,,,,,,,,,,,",
+          ",PD,ของเหลือ,\"96,660.00\",0.00,1.33%,0.00%,,,,,,,,,,,,,,,",
+          ",ENG,Conveyor,567.00,0.00,0.01%,0.00%,,,,,,,,,,,,,,,",
+          ",QC,เศษจากการ Test,117.00,117.00,0.00%,0.00%,,,,,,,,,,,,,,,",
+          ",QC,QC TEST,617.00,243.00,0.01%,0.00%,,,,,,,,,,,,,,,",
+          ",QC,Reject QC,\"23,948.00\",0.00,0.33%,0.00%,,,,,,,,,,,,,,,",
+          ",RM,ม้วนหัวแตก,996.00,996.00,0.01%,0.01%,,,,,,,,,,,,,,,",
+          ",RM,เศษติดแกน-คลัง,\"15,975.00\",0.00,0.22%,0.00%,,,,,,,,,,,,,,,",
+          ",RM,ตัดก่อนคลังม้วน,\"53,060.00\",297.00,0.73%,0.00%,,,,,,,,,,,,,,,",
+          ",RM,กรอม้วน,\"25,796.00\",\"21,413.00\",0.35%,0.29%,,,,,,,,,,,,,,,",
           ",RM,ม้วนปลวกกิน/แกนบี้,,,0.00%,0.00%,,,,,,,,,,,,,,,",
-          ",RM,แกนบี้,0.00,\"1,297.00\",0.00%,0.46%,,,,,,,,,,,,,,,",
+          ",RM,แกนบี้,\"1,297.00\",\"1,297.00\",0.02%,0.02%,,,,,,,,,,,,,,,",
           ",RM,ม้วนปลวกกิิน,,,0.00%,0.00%,,,,,,,,,,,,,,,",
-          ",RM,ม้วนกระแทก,0.00,\"1,190.00\",0.00%,0.42%,,,,,,,,,,,,,,,",
+          ",RM,ม้วนกระแทก,\"1,190.00\",\"1,190.00\",0.02%,0.02%,,,,,,,,,,,,,,,",
           ",RM,รอยต่อ/รอยยับ (ม้วนกรอ),0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
           ",RM,ม้วนสกปรก(คราบน้ำมัน),0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
-          ",RM,ม้วนเปียกน้ำ,0.00,336.00,0.00%,0.12%,,,,,,,,,,,,,,,",
-          ",RM,เศษติดแกน+แกน,\"1,229.00\",0.00,0.43%,0.00%,,,,,,,,,,,,,,,",
-          ",WH,ของเสียคลังFG,23.00,0.00,0.01%,0.00%,,,,,,,,,,,,,,,",
+          ",RM,ม้วนเปียกน้ำ,490.00,336.00,0.01%,0.00%,,,,,,,,,,,,,,,",
+          ",RM,เศษติดแกน+แกน,\"7,160.00\",0.00,0.10%,0.00%,,,,,,,,,,,,,,,",
+          ",WH,ของเสียคลังFG,246.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
           ",WH,งาน CT ผ่าเสีย/ทับเส้นผิด,0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
-          ",WH,เศษVA,384.00,0.00,0.14%,0.00%,,,,,,,,,,,,,,,",
+          ",WH,เศษVA,0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
           ",WH,คีย์ข้อมูลไม่ครบ/ผิดพลาด,0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
           ",WH,ปรับ Stock เศษแผ่นกระดาษลูกฟูก,0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
           ",WH,ปรับ Stock แกน,0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
-          ",WH,รับคืนรองเลท(ตีมือ),\"3,479.00\",0.00,1.23%,0.00%,,,,,,,,,,,,,,,",
+          ",WH,รับคืนรองเลท(ตีมือ),\"3,273.00\",0.00,0.04%,0.00%,,,,,,,,,,,,,,,",
           ",WH,รับคืนรองเลท(พันฟิล์ม),0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
           ",WH,รับคืนรองเลท(รัดเชือก),0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
-          ",WH,ปรับ Stockรองเลท(ตีมือ),0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
-          ",WH,ปรับ Stockรองเลท(พันฟิล์ม),0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
-          ",WH,ปรับ Stockรองเลท(รัดเชือก),0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
+          ",WH,ปรับ Stockรองเลท(ตีมือ),-644.00,0.00,-0.01%,0.00%,,,,,,,,,,,,,,,",
+          ",WH,ปรับ Stockรองเลท(พันฟิล์ม),\"-1,090.00\",0.00,-0.01%,0.00%,,,,,,,,,,,,,,,",
+          ",WH,ปรับ Stockรองเลท(รัดเชือก),\"-11,385.00\",0.00,-0.16%,0.00%,,,,,,,,,,,,,,,",
           ",WH,ซ่อมงานผิดพลาด,0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
-          ",LTS,ของเสีย จัดส่ง/LTS,0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
-          ",LTS,Reject จัดส่ง/LTS,50.00,0.00,0.02%,0.00%,,,,,,,,,,,,,,,",
-          ",LTS,รับคืนรองเลท LTS(กั้นรถ),0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
-          ",LTS,ปรับ Stockรองเลท LTS(กั้นรถ),0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
-          ",,,\"35,713.00\",\"34,051.00\",12.60%,12.01%,,, ,,,,,,,,,,,,",
-          ",,,12.60%,,,,,,,,,,,,,,,,,,",
+          ",LTS,ของเสีย จัดส่ง/LTS,13.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
+          ",LTS,Reject จัดส่ง/LTS,\"1,091.00\",0.00,0.01%,0.00%,,,,,,,,,,,,,,,",
+          ",LTS,รับคืนรองเลท LTS(กั้นรถ),-602.00,0.00,-0.01%,0.00%,,,,,,,,,,,,,,,",
+          ",LTS,ปรับ Stockรองเลท LTS(กั้นรถ),\"-1,219.00\",0.00,-0.02%,0.00%,,,,,,,,,,,,,,,",
+          ",,,\"723,319.00\",\"34,051.00\",9.94%,0.47%,,, ,,,,,,,,,,,,",
+          ",,,9.94%,,,,,,,,,,,,,,,,,,",
           ",,,,,,,,,,,,,,,,,,,,,",
           ",,C-O,Waste,Cons,,% Diff,,,,,,,,,,,,,,,",
-          ",Diff Waste,\"32,700\",\"35,713\",\"283,499\",\"-3,013\",-1.06%,,,,,,,,,,,,,,,"
+          ",Diff Waste,\"840,599\",\"723,319\",\"7,278,580\",\"117,280\",1.61%,,,,,,,,,,,,,,,"
         ].join("\n"),
         "YUELI": [
-          "วันที่,1/11/2026,ถึงวันที่,26/11/2026,,,,,,,,,,,,,,,,,,",
+          "วันที่,1/11/2026,ถึงวันที่,29/11/2026,,,,,,,,,,,,,,,,,,",
           ",,, ,,,,,,,,,,,,,,,,,,",
           ",YUELI,,,,,,,,,,,,,,,,,,,,",
           ", ,Target,Actual,,,,,,,,,,,,,,,,,,",
           ",All Waste ,11.00%,12.21%,,,,,,,,,,,,,,,,,,",
-          ",All Waste YUELI,11.00%,11.81%,,,Waste YUELI,Target,Actual,Diff,,,,,,,,,,,,",
-          ",ไม่รวม Diff Waste,10.15%,10.22%,,,,,,,,,,,,,,,,,,",
-          ",Waste PD,5.00%,5.38%,\"165,211.51\",,Waste Production,5.00%,5.38%,0.38%,,,,,,,,,,,,",
-          ",เศษติดแกน-ผลิต,0.15%,0.06%,\"1,917.00\",,Waste Planning,3.50%,3.43%,-0.07%,,,,,,,,,,,,",
-          ",รอยต่อออร์เดอร์,0.20%,0.21%,\"6,562.00\",,Waste RM,1.58%,1.77%,0.19%,,,,,,,,,,,,",
-          ",Web,0.15%,0.13%,\"4,103.00\",,Waste Maketting,0.04%,0.03%,-0.01%,,,,,,,,,,,,",
-          ",Def,1.10%,1.22%,\"37,391.00\",,Diff waste,0.85%,1.59%,0.74%,,,,,,,,,,,,",
-          ",NCP,2.00%,1.71%,\"52,330.00\",,,,,,,,,,,,,,,,,",
-          ",สันนูนตรงสเปค,0.15%,0.09%,\"2,801.00\",,,,,,,,,,,,,,,,,",
-          ",งานเหลือโอเอ็ม,0.05%,0.00%,0.00,,Waste Production,\"164,830.51\",,,,,,,,,,,,,,",
-          ",ของเหลือ,1.01%,1.41%,\"43,179.51\",,Waste Planning,\"105,323.00\",,,,,,,,,,,,,,",
-          ",Conveyor,0.03%,0.01%,328.00,,Waste RM,,,,,,,,,,,,,,,",
-          ",Reject QC,0.09%,0.52%,\"16,053.00\",,Waste Maketting,,,,,,,,,,,,,,,",
-          ",QC TEST,0.02%,0.01%,166.00,,Diff waste,\"48,672\",,,,,,,,,,,,,,",
-          ",QC TEST CENTER,0.03%,0.00%,264.00,,,,,,,,,,,,,,,,,",
+          ",All Waste YUELI,11.00%,11.79%,,,Waste YUELI,Target,Actual,Diff,,,,,,,,,,,,",
+          ",ไม่รวม Diff Waste,10.15%,10.16%,,,,,,,,,,,,,,,,,,",
+          ",Waste PD,5.00%,5.33%,\"180,563.51\",,Waste Production,5.00%,5.33%,0.33%,,,,,,,,,,,,",
+          ",เศษติดแกน-ผลิต,0.15%,0.06%,\"2,194.00\",,Waste Planning,3.50%,3.42%,-0.08%,,,,,,,,,,,,",
+          ",รอยต่อออร์เดอร์,0.20%,0.21%,\"7,104.00\",,Waste RM,1.58%,1.78%,0.20%,,,,,,,,,,,,",
+          ",Web,0.15%,0.13%,\"4,555.00\",,Waste Maketting,0.04%,0.03%,-0.01%,,,,,,,,,,,,",
+          ",Def,1.10%,1.22%,\"41,237.00\",,Diff waste,0.85%,1.64%,0.79%,,,,,,,,,,,,",
+          ",NCP,2.00%,1.70%,\"57,398.00\",,,,,,,,,,,,,,,,,",
+          ",สันนูนตรงสเปค,0.15%,0.10%,\"3,502.00\",,,,,,,,,,,,,,,,,",
+          ",งานเหลือโอเอ็ม,0.05%,0.00%,0.00,,Waste Production,\"180,159.51\",,,,,,,,,,,,,,",
+          ",ของเหลือ,1.01%,1.40%,\"47,481.51\",,Waste Planning,\"115,907.00\",,,,,,,,,,,,,,",
+          ",Conveyor,0.03%,0.01%,449.00,,Waste RM,,,,,,,,,,,,,,,",
+          ",Reject QC,0.09%,0.47%,\"16,053.00\",,Waste Maketting,,,,,,,,,,,,,,,",
+          ",QC TEST,0.02%,0.01%,186.00,,Diff waste,\"55,467\",,,,,,,,,,,,,,",
+          ",QC TEST CENTER,0.03%,0.00%,287.00,,,,,,,,,,,,,,,,,",
           ",เศษจากการ Test,0.02%,0.00%,117.00,,,,,,,,,,,,,,,,,",
-          ",Waste PL,3.50%,3.43%,,,,,,,,,,,,,,,,,,",
-          ",เศษ Trim,0.05%,0.14%,,,,,,,,,,,,,,,,,,",
-          ",เศษไซโล,3.45%,3.29%,,,,,,,,,,,,,,,,,,",
+          ",Waste PL,3.50%,3.42%,,,,,,,,,,,,,,,,,,",
+          ",เศษ Trim,0.05%,0.15%,,,,,,,,,,,,,,,,,,",
+          ",เศษไซโล,3.45%,3.27%,,,,,,,,,,,,,,,,,,",
           ",ของเสียวางแผน,0.00%,0.00%,,,,,,,,,,,,,,,,,,",
-          ",Waste RM,1.58%,1.77%,,,,,,,,0.15,,,,,,,,,,",
+          ",Waste RM,1.58%,1.78%,,,,,,,,0.15,,,,,,,,,,",
           ",ม้วนสกปรก(คราบน้ำมัน),0.01%,0.00%,,,,,,,,,,,,,,,,,,",
-          ",ตัดก่อนคลังม้วน,0.56%,0.78%,,,,,,,,,,,,,,,,,,",
+          ",ตัดก่อนคลังม้วน,0.56%,0.77%,,,,,,,,,,,,,,,,,,",
           ",ตัดก่อนผลิต,,0.00%,,,,,,,,,,,,,,,,,,",
           ",ตัดก่อนคลังม้วน เต็ม,,0.00%,,,,,,,,,,,,,,,,,,",
-          ",เศษติดแกน+แกน,,0.07%,,,,,,,,,,,,,,,,,,",
+          ",เศษติดแกน+แกน,,0.09%,,,,,,,,,,,,,,,,,,",
           ",แกน-ผลิต,0.38%,0.22%,,,,,,,,,,,,,,,,,,",
-          ",เศษติดแกน-คลัง,0.22%,0.30%,,,,,,,,,,,,,,,,,,",
-          ",กรอม้วน,0.38%,0.34%,,,,,,,,,,,,,,,,,,",
+          ",เศษติดแกน-คลัง,0.22%,0.29%,,,,,,,,,,,,,,,,,,",
+          ",กรอม้วน,0.38%,0.35%,,,,,,,,,,,,,,,,,,",
           ",ม้วนปลวกกิน/แกนบี้,0.01%,0.00%,,,,,,,,,,,,,,,,,,",
           ",แกนบี้,,0.02%,,,,,,,,,,,,,,,,,,",
           ",ม้วนปลวกกิิน,,0.00%,,,,,,,,,,,,,,,,,,",
           ",ม้วนกระแทก,,0.02%,,,,,,,,,,,,,,,,,,",
           ",รอยต่อ/รอยยับ (ม้วนกรอ),0.00%,0.00%,,,,,,,,,,,,,,,,,,",
-          ",ม้วนหัวแตก,0.005%,0.02%,,,,,,,,,,,,,,,,,,",
+          ",ม้วนหัวแตก,0.005%,0.01%,,,,,,,,,,,,,,,,,,",
           ",ม้วนหัวแตก (ผลิต),,0.00%,,,,,,,,,,,,,,,,,,",
           ",ม้วนเปียกน้ำ,0.00%,0.01%,,,,,,,,,,,,,,,,,,",
           ",Waste PU,0.020%,0.00%,,,,,,,,,,,,,,,,,,",
@@ -851,7 +1060,7 @@
           ",งานตัดจบ,0.00%,0.00%,,,,,,,,,,,,,,,,,,",
           ",Reject ตลาด เปิดผิด size//ผิดลอน//สร้าง Item ผิด,0.04%,0.03%,,,,,,,,,,,,,,,,,,",
           ",MKT ตัวอย่าง,0.00%,0.00%,,,,,,,,,,,,,,,,,,",
-          ",Diff waste,0.85%,1.59%,,,,,,,,,,,,,,,,,,",
+          ",Diff waste,0.85%,1.64%,,,,,,,,,,,,,,,,,,",
           ",,,,,,,,,,,,,,,,,,,,,",
           ",BHS Shift-A,,,,,BHS Shift-B,,,,,,,,,,,,,,,",
           ",,Target,Actual,,,,Target,Actual,,,,,,,,,,,,,",
@@ -873,7 +1082,7 @@
           ",,,,,,,,,,,,,,,,,,,,,",
           ",Waste YUELI Shift-A  ,,Target,Actual,,Waste YUELI Shift-B ,,Target,Actual,,,Shift A Week 7,,อาทิตย์,จันทร์,อังคาร,พุธ,พฤหัส,ศุกร์,เสาร์,ALL",
           ",,,,,,,,,,,,,,,,,,,,,",
-          ",Station SF-C,M1,0.70%,0.61%,,Station SF-C,M1,0.70%,0.63%,,,Station SF-C,M1,0,1,1,0,1,0,1,4",
+          ",Station SF-C,M1,0.70%,0.58%,,Station SF-C,M1,0.70%,0.61%,,,Station SF-C,M1,0,1,1,0,1,0,1,4",
           ",,M2,,,,,M2,,,,,,M2,,,,,,,,",
           ",,SF-C,,,,,SF-C,,,,,,SF-C,,,,,,,,",
           ",Station SF-A,M1,,,,Station SF-A,M1,,,,,Station SF-A,,,,,,,,,",
@@ -885,26 +1094,26 @@
           ",Station SF-B,M3,0.20%,0.08%,,Station SF-B,M3,0.20%,0.13%,,,Station SF-B,M3,0,0,0,1,1,0,0,2",
           ",,M4,,,,,M4,,,,,,M4,,,,,,,,",
           ",,SF-B,,,,,SF-B,,,,,,SF-B,,,,,,,,",
-          ",Station Double,M5,0.55%,0.59%,,Station DF,M5,0.55%,0.36%,,,Station DF,M5,0,0,0,0,1,0,0,1",
+          ",Station Double,M5,0.55%,0.59%,,Station DF,M5,0.55%,0.39%,,,Station DF,M5,0,0,0,0,1,0,0,1",
           ",,GU,,,,,GU,,,,,,GU,,,,,,,,",
           ",,DF,,,,,Double,,,,,,Double,,,,,,,,",
-          ",Station control,Slitter,0.40%,0.18%,,Station control,Slitter,0.40%,0.25%,,,Station control,Slitter,1,0,0,0,0,0,0,1",
+          ",Station control,Slitter,0.40%,0.20%,,Station control,Slitter,0.40%,0.26%,,,Station control,Slitter,1,0,0,0,0,0,0,1",
           ",,Cut-off,,,,,Cut-off,,,,,,Cut-off,,,,,,,,",
           ",Station stacker,Stacker,0.15%,0.14%,,Station stacker,Stacker,0.15%,0.11%,,,Station stacker,Stacker,1,0,0,0,0,0,0,1",
-          ",,,ALL,1.61%,,,,ALL,1.49%,,,,,,,,,,,,",
+          ",,,ALL,1.59%,,,,ALL,1.51%,,,,,,,,,,,,",
           ",,,,ALL TOTAL,1.55%,,,,,,,,,,,,,,,,",
-          ",Consumtion,\"1,493,527\",,,,Consumtion,\"1,582,701\",,\"3,076,228\",\"6,048,454\",,Shift B Week 7,,อาทิตย์,จันทร์,อังคาร,พุธ,พฤหัส,ศุกร์,เสาร์,ALL",
+          ",Consumtion,\"1,617,797\",,,,Consumtion,\"1,712,789\",,\"3,330,586\",\"6,287,431\",,Shift B Week 7,,อาทิตย์,จันทร์,อังคาร,พุธ,พฤหัส,ศุกร์,เสาร์,ALL",
           ",A,,Total,,,B,,Total,,,,,,,,,,,,,",
-          ",DB,M5,\"8,867\",,,DB,M5,\"5,623\",,,,Station SF-C,M1,1,0,0,1,0,1,1,4",
-          ",DRY_END,Slitter,\"2,746\",,,DRY_END,Slitter,\"3,884\",,,,,M2,,,,,,,,",
-          ",QC,Supplier,120,,,QC,Supplier,285,,\"2,059\",,,SF-C,,,,,,,,",
-          ",SB,M3-M4,\"1,175\",,,SB,M3-M4,\"1,984\",,0.07%,,Station SF-B,M3,1,0,0,0,0,0,0,1",
-          ",SC,Slitter,\"9,060\",,,SC,Slitter,\"10,024\",,,,,M4,,,,,,,,",
+          ",DB,M5,\"9,508\",,,DB,M5,\"6,637\",,,,Station SF-C,M1,1,0,0,1,0,1,1,4",
+          ",DRY_END,Slitter,\"3,199\",,,DRY_END,Slitter,\"4,407\",,,,,M2,,,,,,,,",
+          ",QC,Supplier,141,,,QC,Supplier,285,,\"2,059\",,,SF-C,,,,,,,,",
+          ",SB,M3-M4,\"1,264\",,,SB,M3-M4,\"2,236\",,0.06%,,Station SF-B,M3,1,0,0,0,0,0,0,1",
+          ",SC,Slitter,\"9,357\",,,SC,Slitter,\"10,467\",,,,,M4,,,,,,,,",
           ",SA,M1-M2,0,,,SA,M1-M2,0,,,,,SF-B,,,,,,,,",
-          ",STACKER,Stacker,\"2,096\",,,STACKER,Stacker,\"1,727\",,,,Station DF,M5,1,0,0,0,0,0,0,1",
+          ",STACKER,Stacker,\"2,316\",,,STACKER,Stacker,\"1,820\",,,,Station DF,M5,1,0,0,0,0,0,0,1",
           ",SE,M1-M2,0,,,SE,M1-M2,0,,,,,GU,,,,,,,,",
-          ",,Sum,\"24,064\",,,,Sum,\"23,527\",\"47,591\",,,,Double,,,,,,,,",
-          ",,%,1.61%,,,,%,1.49%,1.55%,,,Station control,Slitter,1,0,0,0,0,1,0,2",
+          ",,Sum,\"25,785\",,,,Sum,\"25,852\",\"51,637\",,,,Double,,,,,,,,",
+          ",,%,1.59%,,,,%,1.51%,1.55%,,,Station control,Slitter,1,0,0,0,0,1,0,2",
           ",,,,,,,,,,,,,Cut-off,,,,,,,,",
           ",,,YUELI,CENTER,% YUELI,% CENTER,,,,,,Station stacker,Stacker,1,0,0,1,0,0,0,2",
           ",MKT,ลูกค้ายกเลิก,0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
@@ -919,27 +1128,27 @@
           ",PU,เครม SUP ต่างประเทศ,0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
           ",PU,เครม SUP HTP,0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
           ",PU,เครม SUP,0.00,140.00,0.00%,0.00%,,,,,,,,,,,,,,,",
-          ",PLAN,เศษ Trim,\"4,282.00\",0.00,0.14%,0.00%,,,,,,,,,,,,,,,",
-          ",PLAN,เศษไซโล,\"101,041.00\",0.00,3.29%,0.00%,,,,,,,,,,,,,,,",
+          ",PLAN,เศษ Trim,\"5,054.00\",0.00,0.15%,0.00%,,,,,,,,,,,,,,,",
+          ",PLAN,เศษไซโล,\"110,853.00\",0.00,3.27%,0.00%,,,,,,,,,,,,,,,",
           ",PLAN,ของเสียวางแผน,0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
-          ",PD,เศษติดแกน-ผลิต,\"1,917.00\",0.00,0.06%,0.00%,,,,,,,,,,,,,,,",
+          ",PD,เศษติดแกน-ผลิต,\"2,194.00\",0.00,0.06%,0.00%,,,,,,,,,,,,,,,",
           ",PD,ตัดก่อนผลิต,0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
-          ",PD,แกน-ผลิต,\"6,776.00\",\"8,282.00\",0.22%,0.13%,,,,,,,,,,,,,,,",
-          ",PD,รอยต่อออร์เดอร์,\"6,562.00\",0.00,0.21%,0.00%,,,,,,,,,,,,,,,",
-          ",PD,Web,\"4,103.00\",0.00,0.13%,0.00%,,,,,,,,,,,,,,,",
-          ",PD,Def,\"37,391.00\",0.00,1.22%,0.00%,,,,,,,,,,,,,,,",
-          ",PD,NCP,\"52,330.00\",0.00,1.71%,0.00%,,,,,,,,,,,,,,,",
-          ",PD,สันนูนตรงสเปค,\"2,801.00\",0.00,0.09%,0.00%,,,,,,,,,,,,,,,",
+          ",PD,แกน-ผลิต,\"7,561.00\",\"9,985.00\",0.22%,0.14%,,,,,,,,,,,,,,,",
+          ",PD,รอยต่อออร์เดอร์,\"7,104.00\",0.00,0.21%,0.00%,,,,,,,,,,,,,,,",
+          ",PD,Web,\"4,555.00\",0.00,0.13%,0.00%,,,,,,,,,,,,,,,",
+          ",PD,Def,\"41,237.00\",0.00,1.22%,0.00%,,,,,,,,,,,,,,,",
+          ",PD,NCP,\"57,398.00\",0.00,1.70%,0.00%,,,,,,,,,,,,,,,",
+          ",PD,สันนูนตรงสเปค,\"3,502.00\",0.00,0.10%,0.00%,,,,,,,,,,,,,,,",
           ",PD,งานเหลือโอเอ็ม,0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
-          ",PD,ของเหลือ,\"43,179.51\",0.00,1.41%,0.00%,,,,,,,,,,,,,,,",
-          ",ENG,Conveyor,328.00,0.00,0.01%,0.00%,,,,,,,,,,,,,,,",
+          ",PD,ของเหลือ,\"47,481.51\",0.00,1.40%,0.00%,,,,,,,,,,,,,,,",
+          ",ENG,Conveyor,449.00,0.00,0.01%,0.00%,,,,,,,,,,,,,,,",
           ",QC,เศษจากการ Test,0.00,117.00,0.00%,0.00%,,,,,,,,,,,,,,,",
-          ",QC,QC TEST,166.00,264.00,0.01%,0.00%,,,,,,,,,,,,,,,",
-          ",QC,Reject QC,\"16,053.00\",0.00,0.52%,0.00%,,,,,,,,,,,,,,,",
-          ",RM,ม้วนหัวแตก,0.00,996.00,0.00%,0.02%,,,,,,,,,,,,,,,",
-          ",RM,เศษติดแกน-คลัง,\"9,056.00\",0.00,0.30%,0.00%,,,,,,,,,,,,,,,",
-          ",RM,ตัดก่อนคลังม้วน,\"23,835.00\",327.00,0.78%,0.00%,,,,,,,,,,,,,,,",
-          ",RM,กรอม้วน,0.00,\"22,491.00\",0.00%,0.34%,,,,,,,,,,,,,,,",
+          ",QC,QC TEST,186.00,287.00,0.01%,0.00%,,,,,,,,,,,,,,,",
+          ",QC,Reject QC,\"16,053.00\",0.00,0.47%,0.00%,,,,,,,,,,,,,,,",
+          ",RM,ม้วนหัวแตก,0.00,996.00,0.00%,0.01%,,,,,,,,,,,,,,,",
+          ",RM,เศษติดแกน-คลัง,\"9,670.00\",0.00,0.29%,0.00%,,,,,,,,,,,,,,,",
+          ",RM,ตัดก่อนคลังม้วน,\"26,092.00\",352.00,0.77%,0.00%,,,,,,,,,,,,,,,",
+          ",RM,กรอม้วน,0.00,\"25,796.00\",0.00%,0.35%,,,,,,,,,,,,,,,",
           ",RM,ม้วนปลวกกิน/แกนบี้,,,0.00%,0.00%,,,,,,,,,,,,,,,",
           ",RM,แกนบี้,0.00,\"1,297.00\",0.00%,0.02%,,,,,,,,,,,,,,,",
           ",RM,ม้วนปลวกกิิน,,,0.00%,0.00%,,,,,,,,,,,,,,,",
@@ -947,7 +1156,7 @@
           ",RM,รอยต่อ/รอยยับ (ม้วนกรอ),0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
           ",RM,ม้วนสกปรก(คราบน้ำมัน),0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
           ",RM,ม้วนเปียกน้ำ,0.00,490.00,0.00%,0.01%,,,,,,,,,,,,,,,",
-          ",RM,เศษติดแกน+แกน,\"2,151.00\",0.00,0.07%,0.00%,,,,,,,,,,,,,,,",
+          ",RM,เศษติดแกน+แกน,\"2,904.00\",0.00,0.09%,0.00%,,,,,,,,,,,,,,,",
           ",WH,ของเสียคลังFG,76.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
           ",WH,งาน CT ผ่าเสีย/ทับเส้นผิด,0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
           ",WH,เศษVA,0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
@@ -965,13 +1174,13 @@
           ",LTS,Reject จัดส่ง/LTS,304.00,0.00,0.01%,0.00%,,,,,,,,,,,,,,,",
           ",LTS,รับคืนรองเลท LTS(กั้นรถ),0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
           ",LTS,ปรับ Stockรองเลท LTS(กั้นรถ),0.00,0.00,0.00%,0.00%,,,,,,,,,,,,,,,",
-          ",,,\"313,290\",\"35,741.00\",10.21%,0.41%,,,,,,,,,,,,,,,",
+          ",,,\"343,612\",\"40,797.00\",10.15%,0.42%,,,,,,,,,,,,,,,",
           ",,,,,,,,,,,,,,,,,,,,,",
           ",,,,,,,,,,,,,,,,,,,,,",
           ",,,,,,,,,,,,,,,,,,,,,",
           ",,C-O,Waste,Cons,Diff,% Diff,,,,,,,,,,,,,,,",
-          ",Diff Waste,\"360,962\",\"312,290\",\"3,067,574\",\"48,672\",1.59%,,,,,,,,,,,,,,,",
-          ",,,Consall,\"6,620,172\",,,,,,,,,,,,,,,,,"
+          ",Diff Waste,\"398,079\",\"342,612\",\"3,385,616\",\"55,467\",1.64%,,,,,,,,,,,,,,,",
+          ",,,Consall,\"7,278,580\",,,,,,,,,,,,,,,,,"
         ].join("\n"),
         "BHS": [
           ",1/11/2026,ถึงวันที่,25/11/2026,,,,,,,,",
@@ -1078,7 +1287,7 @@
           ",Station stacker,Stacker,0.15%,0.15%,,Station stacker,Stacker,0.15%,0.20%,,",
           ",,,,1.48%,,,,,1.65%,,",
           ",,,,ALL TOTAL,1.57%,,,,,,",
-          ",Consumtion,\"1,507,496.00\",,,,Consumtion,\"1,449,349\",,\"2,956,845\",\"6,048,454\",",
+          ",Consumtion,\"1,507,496.00\",,,,Consumtion,\"1,449,349\",,\"2,956,845\",\"6,287,431\",",
           ",A,,Total,,,B,,Total,,,",
           ",DB,M5,\"7,573\",,,DB,M5,\"7,407\",,,",
           ",DRY_END,Slitter,\"4,838\",,,DRY_END,Slitter,\"3,711\",,,",
@@ -1159,48 +1368,48 @@
           ",,,Consall,\"6,346,181\",,,,,,,"
         ].join("\n"),
         "ISOWA": [
-          "วันที่,26/11/2026,ถึงวันที่,26/11/2026,,,,,,,",
+          "วันที่,27/11/2026,ถึงวันที่,27/11/2026,,,,,,,",
           ",,, ,,,,,,,",
           ",ISOWA,,,,,,,,,",
           ",,Target,Actual,,,,,,,",
-          ",All Waste ,10.50%,3.26%,,,,,,,",
-          ",%,10.50%,2.80%,,,Waste ISOWA,Target,Actual,Diff,",
+          ",All Waste ,10.50%,#DIV/0!,,,,,,,",
+          ",%,10.50%,#DIV/0!,,,Waste ISOWA,Target,Actual,Diff,",
           ",,,,,,,,,,",
-          ",Waste PD,5.00%,4.11%,652.00,,Waste Production,5.00%,4.11%,-0.89%,",
-          ",เศษติดแกน-ผลิต,0.15%,0.64%,99.00,,Waste Planning,3.50%,3.46%,-0.04%,",
-          ",รอยต่อออร์เดอร์,0.16%,0.00%,0.00,,Waste RM,1.58%,1.00%,-0.58%,",
-          ",Web,0.17%,1.42%,219.00,,Waste Maketting,0.04%,0.00%,-0.04%,",
-          ",Def,1.10%,0.65%,100.00,,Diff waste,0.85%,-5.31%,-6.16%,",
-          ",NCP,2.40%,1.38%,213.00,,,,,,",
-          ",สันนูนตรงสเปค,0.15%,0.00%,0.00,,,,,,",
-          ",งานเหลือโอเอ็ม,0.05%,0.00%,0.00,,,,,,",
-          ",ของเหลือ,0.66%,0.00%,0.00,,,,,,",
-          ",Conveyor,0.00%,0.00%,0.00,,,,,,",
-          ",Reject QC,0.09%,0.00%,0.00,,,,,,",
-          ",QC TEST,0.02%,0.00%,0.00,,,,,,",
-          ",QC TEST CENTER,0.03%,0.01%,21.00,,,,,,",
+          ",Waste PD,5.00%,#DIV/0!,253.00,,Waste Production,5.00%,#DIV/0!,#DIV/0!,",
+          ",เศษติดแกน-ผลิต,0.15%,#DIV/0!,0.00,,Waste Planning,3.50%,#DIV/0!,#DIV/0!,",
+          ",รอยต่อออร์เดอร์,0.16%,#DIV/0!,0.00,,Waste RM,1.58%,#DIV/0!,#DIV/0!,",
+          ",Web,0.17%,#DIV/0!,121.00,,Waste Maketting,0.04%,#DIV/0!,#DIV/0!,",
+          ",Def,1.10%,#DIV/0!,35.00,,Diff waste,0.85%,#DIV/0!,#DIV/0!,",
+          ",NCP,2.40%,#DIV/0!,0.00,,,,,,",
+          ",สันนูนตรงสเปค,0.15%,#DIV/0!,0.00,,,,,,",
+          ",งานเหลือโอเอ็ม,0.05%,#DIV/0!,0.00,,,,,,",
+          ",ของเหลือ,0.66%,#DIV/0!,74.00,,,,,,",
+          ",Conveyor,0.00%,#DIV/0!,0.00,,,,,,",
+          ",Reject QC,0.09%,#DIV/0!,0.00,,,,,,",
+          ",QC TEST,0.02%,#DIV/0!,0.00,,,,,,",
+          ",QC TEST CENTER,0.03%,0.01%,23.00,,,,,,",
           ",เศษจากการ Test,0.02%,0.00%,0.00,,,,,,",
-          ",Waste PL,2.85%,3.46%,,,,,,,",
-          ",เศษ Trim,0.05%,0.00%,,,,,,,",
-          ",เศษไซโล,3.45%,3.46%,,,,,,,",
-          ",ของเสียวางแผน,0.00%,0.00%,,,,,,,",
-          ",Waste RM,1.58%,1.00%,,,,,,,",
+          ",Waste PL,2.85%,#DIV/0!,,,,,,,",
+          ",เศษ Trim,0.05%,#DIV/0!,,,,,,,",
+          ",เศษไซโล,3.45%,#DIV/0!,,,,,,,",
+          ",ของเสียวางแผน,0.00%,#DIV/0!,,,,,,,",
+          ",Waste RM,1.58%,#DIV/0!,,,,,,,",
           ",ม้วนสกปรก(คราบน้ำมัน),0.07%,0.00%,,,,,,,",
-          ",ตัดก่อนคลังม้วน,0.50%,0.54%,,,,,,,",
-          ",ตัดก่อนผลิต,,0.00%,,,,,,,",
+          ",ตัดก่อนคลังม้วน,0.50%,#DIV/0!,,,,,,,",
+          ",ตัดก่อนผลิต,,#DIV/0!,,,,,,,",
           ",ตัดก่อนคลังม้วน เต็ม,,0.01%,,,,,,,",
-          ",เศษติดแกน+แกน,,0.00%,,,,,,,",
-          ",แกน-ผลิต,0.38%,0.00%,,,,,,,",
-          ",เศษติดแกน-คลัง,0.22%,0.00%,,,,,,,",
-          ",กรอม้วน,0.38%,0.39%,,,,,,,",
+          ",เศษติดแกน+แกน,,#DIV/0!,,,,,,,",
+          ",แกน-ผลิต,0.38%,#DIV/0!,,,,,,,",
+          ",เศษติดแกน-คลัง,0.22%,#DIV/0!,,,,,,,",
+          ",กรอม้วน,0.38%,0.57%,,,,,,,",
           ",ม้วนปลวกกิน/แกนบี้,0.01%,0.00%,,,,,,,",
           ",แกนบี้,,0.00%,,,,,,,",
           ",ม้วนปลวกกิิน,,0.00%,,,,,,,",
           ",ม้วนกระแทก,,0.00%,,,,,,,",
           ",รอยต่อ/รอยยับ (ม้วนกรอ),0.00%,0.00%,,,,,,,",
           ",ม้วนหัวแตก,0.005%,0.00%,,,,,,,",
-          ",ม้วนหัวแตก (ผลิต),,0.00%,,,,,,,",
-          ",ม้วนเปียกน้ำ,0.00%,0.06%,,,,,,,",
+          ",ม้วนหัวแตก (ผลิต),,#DIV/0!,,,,,,,",
+          ",ม้วนเปียกน้ำ,0.00%,0.00%,,,,,,,",
           ",Waste PU,0.020%,0.00%,,,,,,,",
           ",กระดาษฉีกขาดจาก Sup,0.015%,0.00%,,,,,,,",
           ",กระดาษรองตู้ Sup,0.00%,0.00%,,,,,,,",
@@ -1208,20 +1417,20 @@
           ",เครม SUP HTP,0.00%,0.00%,,,,,,,",
           ",สันนูนเกินสเปค,0.01%,0.00%,,,,,,,",
           ",เครม SUP ต่างประเทศ,0.00%,0.00%,,,,,,,",
-          ",Waste WH,0.01%,0.00%,,,,,,,",
-          ",ของเสียคลังFG,0.01%,0.00%,,,,,,,",
-          ",ซ่อมงานผิดพลาด,0.00%,0.00%,,,,,,,",
-          ",งาน CT ผ่าเสีย/ทับเส้นผิด,0.00%,0.00%,,,,,,,",
-          ",เศษVA,0.00%,0.00%,,,,,,,",
-          ",Waste LTS,0.02%,0.00%,,,,,,,",
-          ",ของเสีย จัดส่ง/LTS,0.01%,0.00%,,,,,,,",
-          ",Reject จัดส่ง/LTS,0.01%,0.00%,,,,,,,",
-          ",Waste MK,0.04%,0.00%,,,,,,,",
-          ",ลูกค้ายกเลิก,0.00%,0.00%,,,,,,,",
-          ",งานตัดจบ,0.00%,0.00%,,,,,,,",
-          ",Reject ตลาด เปิดผิด size//ผิดลอน//สร้าง Item ผิด,0.04%,0.00%,,,,,,,",
-          ",MKT ตัวอย่าง,0.00%,0.00%,,,,,,,",
-          ",Diff waste,1.00%,-5.31%,,,,,,,",
+          ",Waste WH,0.01%,#DIV/0!,,,,,,,",
+          ",ของเสียคลังFG,0.01%,#DIV/0!,,,,,,,",
+          ",ซ่อมงานผิดพลาด,0.00%,#DIV/0!,,,,,,,",
+          ",งาน CT ผ่าเสีย/ทับเส้นผิด,0.00%,#DIV/0!,,,,,,,",
+          ",เศษVA,0.00%,#DIV/0!,,,,,,,",
+          ",Waste LTS,0.02%,#DIV/0!,,,,,,,",
+          ",ของเสีย จัดส่ง/LTS,0.01%,#DIV/0!,,,,,,,",
+          ",Reject จัดส่ง/LTS,0.01%,#DIV/0!,,,,,,,",
+          ",Waste MK,0.04%,#DIV/0!,,,,,,,",
+          ",ลูกค้ายกเลิก,0.00%,#DIV/0!,,,,,,,",
+          ",งานตัดจบ,0.00%,#DIV/0!,,,,,,,",
+          ",Reject ตลาด เปิดผิด size//ผิดลอน//สร้าง Item ผิด,0.04%,#DIV/0!,,,,,,,",
+          ",MKT ตัวอย่าง,0.00%,#DIV/0!,,,,,,,",
+          ",Diff waste,1.00%,#DIV/0!,,,,,,,",
           ",,,,,,,,,,",
           ",BHS Shift-A,,,,,BHS Shift-B,,,,",
           ",,Target,Actual,,,,Target,Actual,,",
@@ -1243,7 +1452,7 @@
           ",,,,,,,,,,",
           ",Waste Shift-A  ,,Target,Actual,,Waste Shift-B ,,Target,Actual,",
           ",,,,,,,,,,",
-          ",Station SF-C,M1,0.70%,0.89%,,Station SF-C,M1,0.70%,#DIV/0!,",
+          ",Station SF-C,M1,0.70%,#DIV/0!,,Station SF-C,M1,0.70%,#DIV/0!,",
           ",,M2,,,,,M2,,,",
           ",,SF-C,,,,,SF-C,,,",
           ",Station SF-A,M1,,,,Station SF-A,M1,,,",
@@ -1252,96 +1461,96 @@
           ",Station SF-E,M1,,,,Station SF-E,M1,,,",
           ",,M2,,,,,M2,,,",
           ",,SF-C,,,,,SF-C,,,",
-          ",Station SF-B,M3,0.20%,0.00%,,Station SF-B,M3,0.20%,#DIV/0!,",
+          ",Station SF-B,M3,0.20%,#DIV/0!,,Station SF-B,M3,0.20%,#DIV/0!,",
           ",,M4,,,,,M4,,,",
           ",,SF-B,,,,,SF-B,,,",
-          ",Station Double,M5,0.55%,0.40%,,Station DF,M5,0.55%,#DIV/0!,",
+          ",Station Double,M5,0.55%,#DIV/0!,,Station DF,M5,0.55%,#DIV/0!,",
           ",,GU,,,,,GU,,,",
           ",,DF,,,,,Double,,,",
-          ",Station control,Slitter,0.40%,0.10%,,Station control,Slitter,0.40%,#DIV/0!,",
+          ",Station control,Slitter,0.40%,#DIV/0!,,Station control,Slitter,0.40%,#DIV/0!,",
           ",,Cut-off,,,,,Cut-off,,,",
-          ",Station stacker,Stacker,0.15%,0.02%,,Station stacker,Stacker,0.15%,#DIV/0!,",
-          ",,,,1.41%,,,,,#DIV/0!,",
-          ",,,,ALL TOTAL,1.41%,,,,,",
-          ",Consumtion,\"15,381\",,,,Consumtion,0,,\"15,381\",\"6,048,454\"",
+          ",Station stacker,Stacker,0.15%,#DIV/0!,,Station stacker,Stacker,0.15%,#DIV/0!,",
+          ",,,,#DIV/0!,,,,,#DIV/0!,",
+          ",,,,ALL TOTAL,#DIV/0!,,,,,",
+          ",Consumtion,0,,,,Consumtion,0,,0,\"6,287,431\"",
           ",A,,Total,,,B,,Total,,",
-          ",DB,M5,62,,,DB,M5,0,,",
-          ",DRY_END,Slitter,15,,,DRY_END,Slitter,0,,",
+          ",DB,M5,0,,,DB,M5,0,,",
+          ",DRY_END,Slitter,0,,,DRY_END,Slitter,0,,",
           ",QC,Supplier,0,,,QC,Supplier,0,,",
           ",SB,M3-M4,0,,,SB,M3-M4,0,,",
-          ",SC,Slitter,137,,,SC,Slitter,0,,",
+          ",SC,Slitter,0,,,SC,Slitter,0,,",
           ",SA,M1-M2,0,,,SA,M1-M2,0,,",
-          ",STACKER,Stacker,3,,,STACKER,Stacker,0,,",
+          ",STACKER,Stacker,0,,,STACKER,Stacker,0,,",
           ",SE,M1-M2,0,,,SE,M1-M2,0,,",
-          ",,Sum,217,,,,Sum,0,217,",
-          ",,%,1.41%,,,,%,#DIV/0!,1.41%,",
+          ",,Sum,0,,,,Sum,0,0,",
+          ",,%,#DIV/0!,,,,%,#DIV/0!,#DIV/0!,",
           ",,,,,,,,,,",
           ",,,ISOWA,CANTER,% ISOWA,% CANTER,,,,",
-          ",MKT,ลูกค้ายกเลิก,0.00,0.00,0.00%,0.00%,,,,",
-          ",MKT,งานตัดจบ,0.00,0.00,0.00%,0.00%,,,,",
-          ",MKT,Reject ตลาด เปิดผิด size//ผิดลอน//สร้าง Item ผิด,0.00,0.00,0.00%,0.00%,,,,",
-          ",MKT,รองเลท(ตลาด Support ลูกค้า),0.00,0.00,0.00%,0.00%,,,,",
-          ",MKT,MKT ตัวอย่าง,0.00,0.00,0.00%,0.00%,,,,",
-          ",MKT,ของแถม(NCP),0.00,0.00,0.00%,0.00%,,,,",
-          ",PU,กระดาษฉีกขาดจาก Sup,0.00,0.00,0.00%,0.00%,,,,",
-          ",PU,กระดาษรองตู้ Sup,0.00,0.00,0.00%,0.00%,,,,",
-          ",PU,สันนูนเกินสเปค,0.00,0.00,0.00%,0.00%,,,,",
-          ",PU,เครม SUP ต่างประเทศ,0.00,0.00,0.00%,0.00%,,,,",
-          ",PU,เครม SUP HTP,0.00,0.00,0.00%,0.00%,,,,",
-          ",PU,เครม SUP,0.00,0.00,0.00%,0.00%,,,,",
-          ",PLAN,เศษ Trim,0.00,0.00,0.00%,0.00%,,,,",
-          ",PLAN,เศษไซโล,532.00,0.00,3.46%,0.00%,,,,",
-          ",PLAN,ของเสียวางแผน,0.00,0.00,0.00%,0.00%,,,,",
-          ",PD,เศษติดแกน-ผลิต,99.00,0.00,0.64%,0.00%,,,,",
-          ",PD,ตัดก่อนผลิต,0.00,0.00,0.00%,0.00%,,,,",
-          ",PD,แกน-ผลิต,0.00,407.00,0.00%,0.15%,,,,",
-          ",PD,รอยต่อออร์เดอร์,0.00,0.00,0.00%,0.00%,,,,",
-          ",PD,Web,219.00,0.00,1.42%,0.00%,,,,",
-          ",PD,Def,100.00,0.00,0.65%,0.00%,,,,",
-          ",PD,NCP,213.00,0.00,1.38%,0.00%,,,,",
-          ",PD,สันนูนตรงสเปค,0.00,0.00,0.00%,0.00%,,,,",
-          ",PD,งานเหลือโอเอ็ม,0.00,0.00,0.00%,0.00%,,,,",
-          ",PD,ของเหลือ,0.00,0.00,0.00%,0.00%,,,,",
-          ",ENG,Conveyor,0.00,0.00,0.00%,0.00%,,,,",
-          ",QC,เศษจากการ Test,0.00,0.00,0.00%,0.00%,,,,",
-          ",QC,QC TEST,0.00,21.00,0.00%,0.01%,,,,",
-          ",QC,Reject QC,0.00,0.00,0.00%,0.00%,,,,",
-          ",RM,ม้วนหัวแตก,0.00,0.00,0.00%,0.00%,,,,",
-          ",RM,เศษติดแกน-คลัง,0.00,0.00,0.00%,0.00%,,,,",
-          ",RM,ตัดก่อนคลังม้วน,83.00,30.00,0.54%,0.01%,,,,",
-          ",RM,กรอม้วน,0.00,\"1,078.00\",0.00%,0.39%,,,,",
-          ",RM,ม้วนปลวกกิน/แกนบี้,,,0.00%,0.00%,,,,",
-          ",RM,แกนบี้,0.00,0.00,0.00%,0.00%,,,,",
-          ",RM,ม้วนปลวกกิิน,,,0.00%,0.00%,,,,",
-          ",RM,ม้วนกระแทก,0.00,0.00,0.00%,0.00%,,,,",
-          ",RM,รอยต่อ/รอยยับ (ม้วนกรอ),0.00,0.00,0.00%,0.00%,,,,",
-          ",RM,ม้วนสกปรก(คราบน้ำมัน),0.00,0.00,0.00%,0.00%,,,,",
-          ",RM,ม้วนเปียกน้ำ,0.00,154.00,0.00%,0.06%,,,,",
-          ",RM,เศษติดแกน+แกน,0.00,0.00,0.00%,0.00%,,,,",
-          ",WH,ของเสียคลังFG,0.00,0.00,0.00%,0.00%,,,,",
-          ",WH,งาน CT ผ่าเสีย/ทับเส้นผิด,0.00,0.00,0.00%,0.00%,,,,",
-          ",WH,เศษVA,0.00,0.00,0.00%,0.00%,,,,",
-          ",WH,คีย์ข้อมูลไม่ครบ/ผิดพลาด,0.00,0.00,0.00%,0.00%,,,,",
-          ",WH,ปรับ Stock เศษแผ่นกระดาษลูกฟูก,0.00,0.00,0.00%,0.00%,,,,",
-          ",WH,ปรับ Stock แกน,0.00,0.00,0.00%,0.00%,,,,",
-          ",WH,รับคืนรองเลท(ตีมือ),0.00,0.00,0.00%,0.00%,,,,",
-          ",WH,รับคืนรองเลท(พันฟิล์ม),0.00,0.00,0.00%,0.00%,,,,",
-          ",WH,รับคืนรองเลท(รัดเชือก),0.00,0.00,0.00%,0.00%,,,,",
-          ",WH,ปรับ Stockรองเลท(ตีมือ),0.00,0.00,0.00%,0.00%,,,,",
-          ",WH,ปรับ Stockรองเลท(พันฟิล์ม),0.00,0.00,0.00%,0.00%,,,,",
-          ",WH,ปรับ Stockรองเลท(รัดเชือก),0.00,0.00,0.00%,0.00%,,,,",
-          ",WH,ซ่อมงานผิดพลาด,0.00,0.00,0.00%,0.00%,,,,",
-          ",LTS,ของเสีย จัดส่ง/LTS,0.00,0.00,0.00%,0.00%,,,,",
-          ",LTS,Reject จัดส่ง/LTS,0.00,0.00,0.00%,0.00%,,,,",
-          ",LTS,รับคืนรองเลท LTS(กั้นรถ),0.00,0.00,0.00%,0.00%,,,,",
-          ",LTS,ปรับ Stockรองเลท LTS(กั้นรถ),0.00,0.00,0.00%,0.00%,,,,",
-          ",,,\"1,246.00\",\"1,690.00\",8.10%,0.46%,,,,",
+          ",MKT,ลูกค้ายกเลิก,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",MKT,งานตัดจบ,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",MKT,Reject ตลาด เปิดผิด size//ผิดลอน//สร้าง Item ผิด,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",MKT,รองเลท(ตลาด Support ลูกค้า),0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",MKT,MKT ตัวอย่าง,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",MKT,ของแถม(NCP),0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",PU,กระดาษฉีกขาดจาก Sup,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",PU,กระดาษรองตู้ Sup,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",PU,สันนูนเกินสเปค,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",PU,เครม SUP ต่างประเทศ,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",PU,เครม SUP HTP,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",PU,เครม SUP,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",PLAN,เศษ Trim,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",PLAN,เศษไซโล,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",PLAN,ของเสียวางแผน,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",PD,เศษติดแกน-ผลิต,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",PD,ตัดก่อนผลิต,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",PD,แกน-ผลิต,0.00,892.00,#DIV/0!,0.31%,,,,",
+          ",PD,รอยต่อออร์เดอร์,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",PD,Web,121.00,0.00,#DIV/0!,0.00%,,,,",
+          ",PD,Def,35.00,0.00,#DIV/0!,0.00%,,,,",
+          ",PD,NCP,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",PD,สันนูนตรงสเปค,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",PD,งานเหลือโอเอ็ม,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",PD,ของเหลือ,74.00,0.00,#DIV/0!,0.00%,,,,",
+          ",ENG,Conveyor,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",QC,เศษจากการ Test,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",QC,QC TEST,0.00,23.00,#DIV/0!,0.01%,,,,",
+          ",QC,Reject QC,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",RM,ม้วนหัวแตก,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",RM,เศษติดแกน-คลัง,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",RM,ตัดก่อนคลังม้วน,0.00,25.00,#DIV/0!,0.01%,,,,",
+          ",RM,กรอม้วน,0.00,\"1,606.00\",#DIV/0!,0.57%,,,,",
+          ",RM,ม้วนปลวกกิน/แกนบี้,,,#DIV/0!,0.00%,,,,",
+          ",RM,แกนบี้,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",RM,ม้วนปลวกกิิน,,,#DIV/0!,0.00%,,,,",
+          ",RM,ม้วนกระแทก,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",RM,รอยต่อ/รอยยับ (ม้วนกรอ),0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",RM,ม้วนสกปรก(คราบน้ำมัน),0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",RM,ม้วนเปียกน้ำ,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",RM,เศษติดแกน+แกน,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",WH,ของเสียคลังFG,11.00,0.00,#DIV/0!,0.00%,,,,",
+          ",WH,งาน CT ผ่าเสีย/ทับเส้นผิด,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",WH,เศษVA,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",WH,คีย์ข้อมูลไม่ครบ/ผิดพลาด,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",WH,ปรับ Stock เศษแผ่นกระดาษลูกฟูก,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",WH,ปรับ Stock แกน,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",WH,รับคืนรองเลท(ตีมือ),0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",WH,รับคืนรองเลท(พันฟิล์ม),0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",WH,รับคืนรองเลท(รัดเชือก),0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",WH,ปรับ Stockรองเลท(ตีมือ),0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",WH,ปรับ Stockรองเลท(พันฟิล์ม),0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",WH,ปรับ Stockรองเลท(รัดเชือก),0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",WH,ซ่อมงานผิดพลาด,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",LTS,ของเสีย จัดส่ง/LTS,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",LTS,Reject จัดส่ง/LTS,0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",LTS,รับคืนรองเลท LTS(กั้นรถ),0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",LTS,ปรับ Stockรองเลท LTS(กั้นรถ),0.00,0.00,#DIV/0!,0.00%,,,,",
+          ",,,241.00,\"2,546.00\",#DIV/0!,0.57%,,,,",
           ",,,,,,,,,,",
           ",,,,,,,,,,",
           ",,,,,,,,,,",
           ",,C-O,Waste,Cons,,% Diff,,,,",
-          ",Diff Waste,429,\"1,246\",\"15,381\",-817,-5.31%,,,,",
-          ",,,Consall,\"273,991\",,,,,,"
+          ",Diff Waste,0,241,0,-241,#DIV/0!,,,,",
+          ",,,Consall,\"284,083\",,,,,,"
         ].join("\n")
       }
     };
@@ -1349,15 +1558,20 @@
 
   <!-- Application Logic -->
   <script>
-    // Register ChartDataLabels plugin globally
+    // Register ChartDataLabels plugin globally + Scroll/GPU Performance Defaults
     if (window.ChartDataLabels) {
       Chart.register(window.ChartDataLabels);
+    }
+    if (window.Chart && Chart.defaults) {
+      Chart.defaults.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+      Chart.defaults.animation = { duration: 180 };
     }
 
     // Global State
     let baseSheets = {};
     let parsedSheets = {};
     let activeSheetKey = 'ALL';
+    let activePage = (window.location.hash === '#analysis') ? 'analysis' : 'dashboard';
     let isDarkTheme = false;
     let activeDateFrom = '2026-11-01';
     let activeDateTo = '2026-11-25';
@@ -1376,6 +1590,10 @@
     let topCauseUnit = 'pct';          // 'pct' | 'kg'
     let shiftViewMode = 'station_pct'; // 'station_pct' | 'station_kg'
     let dailyTrendMode = 'pct';        // 'pct' | 'kg'
+    let paretoScope = 'all';           // 'all' | 'over_target'
+    let paretoUnit = 'pct';            // 'pct' | 'kg'
+    let selectedFishboneCause = '__OVERVIEW__';
+    let latestAiReportData = null;
 
     // Chart.js Instances
     let dailyTrendChartInstance = null;
@@ -1383,6 +1601,7 @@
     let rightChartInstance = null;
     let topCausesChartInstance = null;
     let shiftStationChartInstance = null;
+    let paretoChartInstance = null;
 
     // Set Chart Period Handler
     function setChartPeriod(chartKey, period) {
@@ -1952,13 +2171,17 @@
         }
       }
 
-      let diffWasteSummary = { co_kg: 0, waste_kg: 0, cons_kg: 0, diff_kg: 0, diff_pct: 0 };
+      let diffWasteSummary = { co_kg: 0, waste_kg: 0, cons_kg: 0, out_kg: 0, diff_kg: 0, diff_pct: 0 };
       for (let r = rows.length - 12; r < rows.length; r++) {
         if (r >= 0 && getC(rows, r, 1) === 'Diff Waste') {
+          const coKg = pNum(getC(rows, r, 2));
+          const wasteKg = pNum(getC(rows, r, 3));
+          const consKg = pNum(getC(rows, r, 4));
           diffWasteSummary = {
-            co_kg: pNum(getC(rows, r, 2)),
-            waste_kg: pNum(getC(rows, r, 3)),
-            cons_kg: pNum(getC(rows, r, 4)),
+            co_kg: coKg,
+            waste_kg: wasteKg,
+            cons_kg: consKg,
+            out_kg: Math.max(0, Math.round(consKg - coKg)),
             diff_kg: pNum(getC(rows, r, 5)),
             diff_pct: pNum(getC(rows, r, 6))
           };
@@ -2051,10 +2274,10 @@
 
       // 1. Aggregate Con
       const conAgg = {
-        ALL:   { cons: 0, co: 0, waste: 0 },
-        YUELI: { cons: 0, co: 0, waste: 0 },
-        BHS:   { cons: 0, co: 0, waste: 0 },
-        ISOWA: { cons: 0, co: 0, waste: 0 }
+        ALL:   { cons: 0, co: 0, waste: 0, out: 0 },
+        YUELI: { cons: 0, co: 0, waste: 0, out: 0 },
+        BHS:   { cons: 0, co: 0, waste: 0, out: 0 },
+        ISOWA: { cons: 0, co: 0, waste: 0, out: 0 }
       };
 
       Object.keys(daily.con_daily).forEach(dt => {
@@ -2062,9 +2285,12 @@
           const rec = daily.con_daily[dt];
           ['ALL', 'YUELI', 'BHS', 'ISOWA'].forEach(k => {
             if (rec[k]) {
-              conAgg[k].cons  += rec[k][0] || 0;
-              conAgg[k].co    += rec[k][1] || 0;
+              const cVal = rec[k][0] || 0;
+              const coVal = rec[k][1] || 0;
+              conAgg[k].cons  += cVal;
+              conAgg[k].co    += coVal;
               conAgg[k].waste += rec[k][2] || 0;
+              conAgg[k].out   += (rec[k].length > 3 ? (rec[k][3] || 0) : (cVal - coVal));
             }
           });
         }
@@ -2140,6 +2366,7 @@
           co_kg: Math.round(conAgg[k].co),
           waste_kg: Math.round(conAgg[k].waste),
           cons_kg: Math.round(consM),
+          out_kg: Math.round(conAgg[k].out),
           diff_kg: Math.round(diffKg),
           diff_pct: +diffPctRaw.toFixed(2)
         };
@@ -2832,7 +3059,7 @@
     // Fetch full live Con, DATA, DATA1 directly from Google Sheets via JSONP (works without Apache/PHP!)
     async function fetchLiveDailyViaGvizJsonp() {
       const [conRes, dataRes, data1Res] = await Promise.all([
-        fetchGvizJsonp('1766634310', 'select B,D,F,H,J,L,N,P,R,T,V,X,Z where Z is not null'),
+        fetchGvizJsonp('1766634310', 'select B,C,D,F,H,I,J,L,N,O,P,R,T,U,V,X,Z where Z is not null'),
         fetchGvizJsonp('0', "select A,B,D,F,L,M,N,O where A is not null and ((F is not null and F != '-' and F != '0') or (L is not null and L != '-' and L != '0') or (M is not null and M != '-' and M != '0') or (N is not null and N != '-' and N != '0') or (O is not null and O != 0))"),
         fetchGvizJsonp('613932640', 'select A,B,C,D,E,F where A is not null and ((E is not null and E != 0) or (F is not null and F != 0))')
       ]);
@@ -2840,14 +3067,14 @@
       const conDaily = {};
       (conRes.table.rows || []).forEach(row => {
         const c = row.c || [];
-        if (c.length > 12) {
-          const dt = parseGvizDateCell(c[12]);
+        if (c.length > 16) {
+          const dt = parseGvizDateCell(c[16]);
           if (!dt) return;
           conDaily[dt] = {
-            ISOWA: [+parseGvizNumCell(c[0]).toFixed(2), +parseGvizNumCell(c[1]).toFixed(2), +parseGvizNumCell(c[2]).toFixed(2)],
-            BHS:   [+parseGvizNumCell(c[3]).toFixed(2), +parseGvizNumCell(c[4]).toFixed(2), +parseGvizNumCell(c[5]).toFixed(2)],
-            YUELI: [+parseGvizNumCell(c[6]).toFixed(2), +parseGvizNumCell(c[7]).toFixed(2), +parseGvizNumCell(c[8]).toFixed(2)],
-            ALL:   [+parseGvizNumCell(c[9]).toFixed(2), +parseGvizNumCell(c[10]).toFixed(2), +parseGvizNumCell(c[11]).toFixed(2)]
+            ISOWA: [+parseGvizNumCell(c[0]).toFixed(2), +parseGvizNumCell(c[2]).toFixed(2), +parseGvizNumCell(c[3]).toFixed(2), +parseGvizNumCell(c[1]).toFixed(2)],
+            BHS:   [+parseGvizNumCell(c[4]).toFixed(2), +parseGvizNumCell(c[6]).toFixed(2), +parseGvizNumCell(c[7]).toFixed(2), +parseGvizNumCell(c[5]).toFixed(2)],
+            YUELI: [+parseGvizNumCell(c[8]).toFixed(2), +parseGvizNumCell(c[10]).toFixed(2), +parseGvizNumCell(c[11]).toFixed(2), +parseGvizNumCell(c[9]).toFixed(2)],
+            ALL:   [+parseGvizNumCell(c[12]).toFixed(2), +parseGvizNumCell(c[14]).toFixed(2), +parseGvizNumCell(c[15]).toFixed(2), +parseGvizNumCell(c[13]).toFixed(2)]
           };
         }
       });
@@ -2924,13 +3151,16 @@
     }
 
     // Check if either Target sheets (ALL, YUELI, BHS, ISOWA) OR Daily sheets (Con, DATA, DATA1) were edited in Google Sheets
+    let lastAutoCheckAt = 0;
     async function checkAndPullIfEdited() {
-      if (isSyncing) return;
+      const nowMs = Date.now();
+      if (isSyncing || (nowMs - lastAutoCheckAt) < 15000) return;
+      lastAutoCheckAt = nowMs;
       isSyncing = true;
       try {
         const [newTargetsSig, cSig, dSig, d1Sig] = await Promise.all([
           fetchAndApplyLiveTargetsViaGvizJsonp(),
-          fetchGvizJsonp('1766634310', 'select count(Z), sum(B), sum(H), sum(N), sum(T), sum(V), sum(X)'),
+          fetchGvizJsonp('1766634310', 'select count(Z), sum(B), sum(C), sum(H), sum(I), sum(N), sum(O), sum(T), sum(U), sum(V), sum(X)'),
           fetchGvizJsonp('0', 'select count(A), sum(O)'),
           fetchGvizJsonp('613932640', 'select count(A), sum(E), sum(F)')
         ]);
@@ -2991,10 +3221,10 @@
           const dt = toIso(r[25]);
           if (!dt) continue;
           conDaily[dt] = {
-            ISOWA: [+pNum(r[1]).toFixed(2), +pNum(r[3]).toFixed(2), +pNum(r[5]).toFixed(2)],
-            BHS:   [+pNum(r[7]).toFixed(2), +pNum(r[9]).toFixed(2), +pNum(r[11]).toFixed(2)],
-            YUELI: [+pNum(r[13]).toFixed(2), +pNum(r[15]).toFixed(2), +pNum(r[17]).toFixed(2)],
-            ALL:   [+pNum(r[19]).toFixed(2), +pNum(r[21]).toFixed(2), +pNum(r[23]).toFixed(2)]
+            ISOWA: [+pNum(r[1]).toFixed(2), +pNum(r[3]).toFixed(2), +pNum(r[5]).toFixed(2), +pNum(r[2]).toFixed(2)],
+            BHS:   [+pNum(r[7]).toFixed(2), +pNum(r[9]).toFixed(2), +pNum(r[11]).toFixed(2), +pNum(r[8]).toFixed(2)],
+            YUELI: [+pNum(r[13]).toFixed(2), +pNum(r[15]).toFixed(2), +pNum(r[17]).toFixed(2), +pNum(r[14]).toFixed(2)],
+            ALL:   [+pNum(r[19]).toFixed(2), +pNum(r[21]).toFixed(2), +pNum(r[23]).toFixed(2), +pNum(r[20]).toFixed(2)]
           };
         }
       }
@@ -3148,22 +3378,61 @@
       renderAll();
     }
 
+    function switchPage(page, updateHash = true) {
+      activePage = page === 'analysis' ? 'analysis' : 'dashboard';
+      const pageDash = document.getElementById('page-dashboard');
+      const pageAnal = document.getElementById('page-analysis');
+      const navDash = document.getElementById('nav-page-dashboard');
+      const navAnal = document.getElementById('nav-page-analysis');
+
+      if (pageDash && pageAnal) {
+        pageDash.classList.toggle('hidden', activePage !== 'dashboard');
+        pageAnal.classList.toggle('hidden', activePage !== 'analysis');
+      }
+
+      if (navDash && navAnal) {
+        if (activePage === 'dashboard') {
+          navDash.className = 'px-3 py-1 rounded-lg bg-teal-600 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition';
+          navAnal.className = 'px-3 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-violet-700 dark:hover:text-violet-300 text-xs font-semibold flex items-center gap-1.5 transition';
+        } else {
+          navAnal.className = 'px-3 py-1 rounded-lg bg-violet-600 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition';
+          navDash.className = 'px-3 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-300 text-xs font-semibold flex items-center gap-1.5 transition';
+        }
+      }
+
+      if (updateHash && window.history && window.history.replaceState) {
+        const targetHash = activePage === 'analysis' ? '#analysis' : '#dashboard';
+        if (window.location.hash !== targetHash) {
+          window.history.replaceState(null, '', targetHash);
+        }
+      }
+
+      renderAll();
+      if (updateHash) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
     function renderAll() {
       const data = parsedSheets[activeSheetKey];
       if (!data) return;
 
       document.getElementById('dateRangeDisplay').textContent = `${data.dateFrom} - ${data.dateTo}`;
 
-      renderMachineCompareBar();
-      renderActiveKpiCards(data);
-      renderDailyTrendChart(data);
-      renderMajorCategoryChart(data);
-      renderRightOverviewChart(data);
-      renderTopCausesChart(data);
-      renderShiftStationSection(data);
-      renderHierarchyTable();
-      renderDeptTable();
-      renderMasterMatrix();
+      if (activePage === 'analysis') {
+        renderAiParetoFishboneSuite(data);
+      } else {
+        renderMachineCompareBar();
+        renderActiveKpiCards(data);
+        renderDailyTrendChart(data);
+        renderMajorCategoryChart(data);
+        renderRightOverviewChart(data);
+        renderTopCausesChart(data);
+        renderShiftStationSection(data);
+        renderHierarchyTable();
+        renderDeptTable();
+        renderMasterMatrix();
+      }
       lucide.createIcons();
     }
 
@@ -3295,7 +3564,20 @@
           target: `C-O: ${fmtKg(data.diffWasteSummary.co_kg)} Kg`,
           sub: `Waste: ${fmtKg(data.diffWasteSummary.waste_kg)} Kg`,
           diff: null
-        }
+        },
+        (() => {
+          const consKg = data.diffWasteSummary.cons_kg || 0;
+          const outKg = data.diffWasteSummary.out_kg ?? Math.max(0, consKg - (data.diffWasteSummary.co_kg || 0));
+          const yieldPct = consKg > 0 ? ((outKg / consKg) * 100).toFixed(2) : '0.00';
+          return {
+            title: 'Totel Out put',
+            actual: `${fmtKg(outKg)}`,
+            target: `Yield: ${yieldPct}%`,
+            sub: `${(outKg / 1000).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Ton`,
+            diff: null,
+            badgeStyle: 'emerald'
+          };
+        })()
       ];
 
       container.innerHTML = cards.map(c => {
@@ -3303,6 +3585,8 @@
         if (c.diff !== null) {
           const ok = c.diff <= 0;
           badge = `<span class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold ${ok ? 'bg-teal-500/12 text-teal-700 dark:text-teal-300' : 'bg-rose-500/12 text-rose-700 dark:text-rose-300'}">${c.diff > 0 ? '+' : ''}${c.diff}%</span>`;
+        } else if (c.badgeStyle === 'emerald') {
+          badge = `<span class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-emerald-500/12 text-emerald-700 dark:text-emerald-300">Kg</span>`;
         } else {
           badge = `<span class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-sky-500/12 text-sky-700 dark:text-sky-300">Kg</span>`;
         }
@@ -4541,6 +4825,1051 @@
       }
     }
 
+    // 6.5 AI + Pareto (80/20) + 6M Ishikawa Fishbone + CAPA Process Improvement Engine
+    const CORRUGATOR_KB = {
+      'เศษไซโล': {
+        m6: 'Method', dept: 'PLAN / PD',
+        fishbone6M: {
+          Machine: ['ใบมีด Slitter/Scorer ทื่อทำให้ขอบฉีกต้องเผื่อ Trim', 'Side Guide ไม่ตรงแนวทำให้ต้องตัดขอบกว้าง'],
+          Material: ['หน้ากว้างม้วน Stock ไม่พอดีกับขนาด Deckle', 'ขอบม้วนเสียหายจากคลังต้องตัดทิ้งมาก'],
+          Method: ['จัด Combinator/Deckle ใช้หน้ากว้างไม่เต็ม', 'Order ขนาดเล็กซอยหน้าแคบเกินเกณฑ์'],
+          Man: ['ตั้งค่า Trim Allowance เผื่อเกินมาตรฐาน (>20mm)', 'ไม่ตรวจใบวางแผนก่อนป้อนขนาดม้วน'],
+          Measurement: ['สูตรคำนวณ % Trim Plan คลาดเคลื่อนจากหน้างาน', 'ไม่บันทึก Trim Loss ราย Order เพื่อปรับเกณฑ์'],
+          Management: ['รับ Order ด่วนหน้าแคบโดยไม่รอจับคู่ Deckle', 'ไม่มีสต็อกหน้ากว้างม้วนตัวเลือกพอในคลัง']
+        },
+        whyChain: [
+          'ทำไมเศษไซโลสูง: เพราะค่าเฉลี่ย Trim Width ต่อแผ่นสูงกว่าเกณฑ์ที่วางแผนไว้',
+          'ทำไม Trim Width สูง: เพราะจับคู่หน้ากว้างแผ่นใน Combinator ไม่เต็มหน้ากว้างม้วนที่มี',
+          'รากสาเหตุ: ขาดเกณฑ์บังคับ Deckle Utilization ขั้นต่ำ (เช่น <96%) และสต็อกหน้ากว้างม้วนไม่สมดุลกับ Order'
+        ],
+        actions: 'ปรับปรุงการจัด Combinator/Deckle ให้ Trim <= 20-25 มม., กำหนด Min Deckle Utilization >= 96%, และลดระยะเผื่อ Side Trim ที่หน้า Slitter'
+      },
+      'NCP': {
+        m6: 'Machine', dept: 'PD / ENG',
+        fishbone6M: {
+          Machine: ['อุณหภูมิลูกฟูก/Hot Plate ไม่เสถียร (แผ่นบิด/กาวไม่ติด)', 'แรงกดลูกกลิ้งกาว (Glue Gap) และ Pressure Roll เพี้ยน'],
+          Material: ['ความชื้นกระดาษลอน/หน้าไม่สม่ำเสมอ', 'ความหนืดกาว (Viscosity/Gel Temp) หลุดสเปค'],
+          Method: ['Run Speed เร็วเกินค่าความร้อนที่ลูกกลิ้งถ่ายเทได้', 'Warm-up แผ่นไม่พอเมื่อเปลี่ยนลอน/เกรดกระดาษ'],
+          Man: ['ปรับตั้ง Doctor Roll / Tension ไม่ตรงตาม SOP', 'สังเกตอาการ Blister/Wash-boarding ช้า'],
+          Measurement: ['ไม่มีการสุ่มวัดความชื้น/อุณหภูมิหน้าเตาตามรอบเวลา', 'ค่า Sensor อุณหภูมิและ Gap Gauge คลาดเคลื่อน'],
+          Management: ['ขาดตาราง PM ลูกกลิ้งกาว/Steam Trap รายสัปดาห์', 'ไม่มี Checklist ก่อน Run งานเกรดพิเศษ']
+        },
+        whyChain: [
+          'ทำไม NCP สูง: เพราะเกิดแผ่นบิด (Warp), กาวไม่ติด (Dry Streak) หรือฟองอากาศระหว่างเดินเครื่อง',
+          'ทำไมเกิดอาการเหล่านั้น: เพราะสมดุลความร้อน-ความชื้น และระยะ Glue Gap ไม่คงที่เมื่อเปลี่ยนความเร็ว/เกรดกระดาษ',
+          'รากสาเหตุ: ยังไม่ล็อก Standard Operating Window (ความเร็ว-อุณหภูมิ-Gap) ตามเกรดกระดาษ และ Steam Trap ระบายน้ำคอนเดนเสทไม่ดี'
+        ],
+        actions: 'ล็อก Parameter ความเร็ว-ความร้อน-Glue Gap ตามสูตรเกรดกระดาษ, ตรวจ Steam Trap ทุกสัปดาห์ และใช้ First-Piece Inspection หลังเปลี่ยนเกรดทันที'
+      },
+      'Def': {
+        m6: 'Method', dept: 'PD',
+        fishbone6M: {
+          Machine: ['Cut-off Knife / Synchro ตัดเพี้ยนช่วงเร่ง-ลดสปีด', 'รอยต่อกระดาษ Auto Splicer หลุด/ยาวเกิน'],
+          Material: ['กระดาษหน้าเปียก/อ่อนตัวทำให้เกิดรอยยับ (Wrinkle)', 'แกนกระดาษเบี้ยวทำให้ Tension สวิง'],
+          Method: ['เสียของหัวม้วน/ท้ายม้วนช่วงเปลี่ยน Order (Set-up Loss)', 'ตั้ง Order Change Synchronize ช้า'],
+          Man: ['ตั้ง Align/Score Line แผ่นแรกไม่ทันก่อนตัดส่ง Stacker', 'ปล่อยแผ่นเสียสะสมนานก่อนกด Reject Gate'],
+          Measurement: ['ไม่มีระบบนับแผ่นเสีย Auto Reject แยกตามอาการ', 'ตรวจความยาวตัดแผ่นแรกหลังเปลี่ยน Order ล่าช้า'],
+          Management: ['ซอย Order สั้น (<500 m) ต่อเนื่องทำให้ Set-up บ่อย', 'ขาดการฝึกทักษะ Fine-tune ช่วงเปลี่ยน Order']
+        },
+        whyChain: [
+          'ทำไม Def สูง: เพราะเกิดแผ่นเสียสะสมช่วงเปลี่ยน Order, เร่งลดความเร็ว และช่วงต่อม้วน',
+          'ทำไมช่วงเปลี่ยน Order เสียเยอะ: เพราะต้องรันปรับตั้ง Slitter/Scorer/Cut-off นานกว่าจะเข้าสเปค',
+          'รากสาเหตุ: จัดคิว Order สั้นติดกันมากเกินไป และระบบ Auto Setup / Pre-align ยังไม่แม่นยำ'
+        ],
+        actions: 'จัดกลุ่ม Order เกรด/ลอนเดียวกันให้ต่อเนื่อง ลดจำนวนครั้งเปลี่ยน Setup, สอบเทียบ Synchro Cut-off และซ้อม Standard Work ช่วงเปลี่ยนงาน'
+      },
+      'ของเหลือ': {
+        m6: 'Method', dept: 'PD / PLAN',
+        fishbone6M: {
+          Machine: ['ตัวนับความยาว/จำนวนแผ่น (Counter) นับเกินจริง', 'Stacker นับซ้อนหรือแยกกองผิด Lot'],
+          Material: ['เผื่อกระดาษเข้าม้วนเกินจำนวนที่สั่งจริง', 'มีเศษม้วนเหลือค้างรางเมื่อจบ Run'],
+          Method: ['คำนวณ Run Meter เผื่อ Overrun สูงเกินจำเป็น', 'ไม่ดึงยอดดีระหว่างผลิตมาหักก่อนจบ Lot'],
+          Man: ['พนักงานไม่กด Stop Line ตรงตามจำนวน Target Sheet', 'สื่อสารยอดคงเหลือระหว่าง Dry-end กับ Wet-end ช้า'],
+          Measurement: ['Counter / Rotary Encoder คลาดเคลื่อนไม่ได้ Calibrate', 'บันทึกยอดของเหลือไม่แยก Run Over vs Reject'],
+          Management: ['นโยบายเผื่อ Overrun สูงทุก Order โดยไม่แยกความเสี่ยง', 'ขาดระบบแจ้งเตือนล่วงหน้า 50 แผ่นสุดท้ายก่อนจบ Order']
+        },
+        whyChain: [
+          'ทำไมของเหลือสูง: เพราะผลิตแผ่นดีเกินจำนวนที่แผน/ลูกค้าต้องการ (Overrun)',
+          'ทำไมจึงผลิตเกิน: เพราะเผื่อความยาว Wet-end สูง และไม่หยุดตัดแผ่นตามจำนวนจริงที่ Dry-end',
+          'รากสาเหตุ: ขาดการเชื่อมโยงสัญญาณ Auto-Stop ระหว่างตัวนับ Dry-end กับ Wet-end และไม่ได้ Calibrate Encoder'
+        ],
+        actions: 'ลดค่าเผื่อ Overrun ตามสถิติจริงของแต่ละเครื่อง, สอบเทียบ Length Counter/Encoder และตั้งสัญญาณแจ้งเตือนก่อนจบ Order 100 เมตรสุดท้าย'
+      },
+      'Reject QC': {
+        m6: 'Measurement', dept: 'QC / PD',
+        fishbone6M: {
+          Machine: ['Scorer กดทับเส้นลึกเกินจนกระดาษแตก (Cracking)', 'ลูกกลิ้งพิมพ์/Press กดแบนจนลอนยุบ (Flute Crush)'],
+          Material: ['กระดาษหน้าเปราะ/ความชื้นต่ำเกินในฤดูหนาว', 'คุณสมบัติ Ring Crush / ECT ของวัตถุดิบต่ำ'],
+          Method: ['ไม่ทดสอบ BCT / ECT / Glue Bond หลังเปลี่ยน Lot ม้วน', 'ไม่มีเกณฑ์กักกันกึ่งสำเร็จรูปทันทีที่พบ Defect'],
+          Man: ['QC สุ่มตรวจความถี่ห่างเกินจนหลุดเป็นล็อตใหญ่', 'Operator ไม่เช็คแนวพับ/รอยแตกด้วยตนเองระหว่างเดิน'],
+          Measurement: ['มาตรฐาน Accept/Reject ด้วยสายตายังไม่เป็นเกณฑ์เดียวกัน', 'เครื่องมือวัดความหนาแผ่น/รอยทับเส้นไม่ได้สอบเทียบ'],
+          Management: ['ส่งต่อข้อมูล Defect จาก Dry-end กลับ Wet-end ช้า', 'ขาด Limit Sample ชัดเจนประจำหน้าเครื่อง']
+        },
+        whyChain: [
+          'ทำไม Reject QC สูง: เพราะพบแผ่นเสียล็อตใหญ่ไม่ผ่านสเปคความแข็งแรง/รอยพับ/การติดกาวหลังผลิตเสร็จ',
+          'ทำไมถึงปล่อยผลิตจนเป็นล็อตใหญ่: เพราะตรวจพบช้าที่ปลายทาง (Dry-end/FG) แทนที่จะหยุดตั้งแต่ต้นกะ',
+          'รากสาเหตุ: การตรวจ First-Article และการสุ่ม In-process Check หน้าเครื่องยังไม่ครอบคลุมค่าวิกฤต (ECT, ทับเส้น, กาว)'
+        ],
+        actions: 'บังคับตรวจ First-Piece & In-Process ทุก 30 นาที (รอยทับเส้น/กาว/ความหนา), ติด Limit Sample หน้า Dry-end และปรับ Scorer Gap ตามความชื้นกระดาษ'
+      },
+      'ตัดก่อนคลังม้วน': {
+        m6: 'Material', dept: 'RM / PU',
+        fishbone6M: {
+          Machine: ['ชุดหัวจับม้วน (Mill Roll Stand Chuck) แกว่ง/หนีบไม่แน่น', 'อุปกรณ์ขนย้ายม้วน (Clamp Truck) หนีบขอบม้วนแรงเกิน'],
+          Material: ['ขอบม้วนกระดาษเปื่อย/ชื้น/ฉีกขาดจาก Supplier หรือคลัง', 'ม้วนเก่าค้างคลังนานจนความชื้นขอบม้วนเปลี่ยน'],
+          Method: ['ตัดลอกกระดาษชั้นนอกออกเกินความลึกของรอยขาดจริง', 'วางม้วนซ้อน/ลากม้วนบนพื้นโดยไม่มีแผ่นรอง'],
+          Man: ['พนักงานกรีดลอกชั้นกระดาษลึกเกินจำเป็น (Over-peeling)', 'ขับรถ Clamp กระแทกขอบม้วนตอนเบิกจ่าย'],
+          Measurement: ['ไม่ชั่งน้ำหนัก/วัดความหนาชั้นที่กรีดทิ้งจริง', 'ไม่มีเกณฑ์แยก Fault Supplier vs Fault คลัง/ขนย้าย'],
+          Management: ['ระบบจัดเก็บ FIFO ม้วนในคลังไม่สมบูรณ์', 'ไม่มี Feedback เคลม Supplier กรณีขอบม้วนมาไม่ดีตั้งแต่ต้น']
+        },
+        whyChain: [
+          'ทำไมตัดก่อนคลังม้วนสูง: เพราะต้องกรีดลอกกระดาษชั้นนอกออกจำนวนมากก่อนขึ้นขาตั้งม้วน',
+          'ทำไมต้องกรีดลอกมาก: เพราะขอบม้วนเสียหาย/ยับ/เปียกชื้นจากการขนย้ายหรือเก็บซ้อน และพนักงานกรีดลึกเผื่อไว้',
+          'รากสาเหตุ: ขาดมาตรฐานความลึกการลอกกระดาษ (ไม่เกินชั้นเสียหาย) และรถ Clamp / การเรียงคลังทำให้ขอบม้วนช้ำ'
+        ],
+        actions: 'กำหนด SOP ห้ามกรีดลอกเกินรอยขาดจริง (ตรวจวัดทุก 3 ม้วน), ตรวจลมและแผ่นยางรถ Clamp คลังม้วน และทำ FIFO ลดม้วนค้างเก่า'
+      },
+      'กรอม้วน': {
+        m6: 'Material', dept: 'RM / PD',
+        fishbone6M: {
+          Machine: ['เครื่องกรอม้วน (Rewinder) ตั้ง Tension ไม่สม่ำเสมอทำให้ม้วนย่น', 'เบรกเพลาคลายม้วน (Unwind Brake) กระตุก'],
+          Material: ['ม้วนก้นเตา (Butt Roll) เหลือมากจากการจัดหน้ากว้างไม่ตรงแผน', 'ม้วนหัวแตก/แกนบี้ต้องนำมากรอซ่อมใหม่'],
+          Method: ['วางแผนม้วนเล็กค้างสต็อกมากเกิน (ไม่นำกลับมาจับคู่งาน)', 'นโยบายต้องกรอรวมม้วนเล็กแทนการใช้ตรงหน้าเครื่อง'],
+          Man: ['ไม่เชื่อมม้วนค้างหน้า Mill Roll Stand โดยตรง', 'พันรอยต่อม้วนกรอไม่เรียบทำให้ขาดซ้ำ'],
+          Measurement: ['ไม่ติดตามยอดม้วนเล็กค้างคลัง (Butt Roll Aging)', 'ไม่ได้วัด % สูญเสียระหว่างกระบวนการกรอม้วนแยกชัดเจน'],
+          Management: ['จัดซื้อ/เบิกม้วนความยาวมาตรฐานไม่เหมาะกับขนาด Order', 'ขาดระบบเตือนให้ใช้ Butt Roll ภายใน 7 วัน']
+        },
+        whyChain: [
+          'ทำไมกรอม้วนสูง: เพราะมีม้วนเศษ/ม้วนชำรุดถูกส่งเข้าเครื่อง Rewinder จำนวนมาก',
+          'ทำไมจึงเกิดม้วนส่งกรอมาก: เพราะม้วนเหลือเศษจากแผนผลิตเยอะ และมีม้วนแกนบี้/ขอบช้ำจากคลัง',
+          'รากสาเหตุ: ขาดการวางแผนจับคู่ Order ใช้ม้วนเศษโดยตรง (Butt-roll Scheduling) และควบคุมคุณภาพการจัดเก็บม้วน'
+        ],
+        actions: 'ผลักดันแผนใช้ม้วนเศษ (Butt Roll) ลง Order ต่อเนื่องโดยไม่ต้องกรอซ้ำ, ปรับ Tension เครื่องกรอ และลดม้วนชำรุดจากคลัง'
+      },
+      'แกน-ผลิต': {
+        m6: 'Machine', dept: 'PD / ENG',
+        fishbone6M: {
+          Machine: ['Auto Splicer ตัดต่อม้วนช้า เหลือกระดาษติดแกนหนา', 'Splicer Sensor / Brake Response หน่วงเมื่อม้วนใกล้หมด'],
+          Material: ['กาวติดหัวกระดาษกับแกนแข็ง/เหนียวเกินจน Splicer ดึงไม่ขาด', 'ความหนากระดาษและเส้นผ่านศูนย์กลางแกนไม่ตรงมาตรฐาน'],
+          Method: ['ตั้งค่า Splice Diameter เผื่อสูงเกิน (เช่น เหลือ >5 มม.)', 'Operator กด Manual Splice ก่อนถึงจุด Minimum Diameter'],
+          Man: ['กลัวม้วนขาดกลางทางจึงสั่งต่อม้วนเร็วเกินไป', 'ปรับ Splice Tension ไม่สัมพันธ์กับชนิดกระดาษ'],
+          Measurement: ['ไม่ได้สุ่มวัดความหนากระดาษที่ติดแกนหลังปลดออก', 'ค่า Sensor วัดเส้นผ่านศูนย์กลางม้วน (Dia Sensor) คลาดเคลื่อน'],
+          Management: ['ขาดเกณฑ์โบนัส/KPI คุมความหนากระดาษติดแกน', 'ไม่ได้สอบเทียบ Splicer Tension ตามรอบ PM']
+        },
+        whyChain: [
+          'ทำไมเศษติดแกนสูง: เพราะหลัง Auto Splicer ต่อม้วน แล้วยังเหลือกระดาษพันติดอยู่บนแกนมาก',
+          'ทำไมเหลือติดแกนมาก: เพราะตั้งจุด Splice Diameter เผื่อไว้สูง หรือ Operator กดต่อล่วงหน้าเร็วเกินไป',
+          'รากสาเหตุ: Splicer Brake และ Diameter Sensor ยังไม่ได้ปรับจูนให้ตัดได้ชิดแกนอย่างมั่นใจโดยไม่ขาด'
+        ],
+        actions: 'ปรับตั้ง Splice Diameter & Tension Profile ใหม่ให้เหลือก้นม้วนบางที่สุด, สอบเทียบ Splicer Sensor และกำหนดเกณฑ์ความหนาติดแกน <= 2 มม.'
+      },
+      'รอยต่อออร์เดอร์': {
+        m6: 'Method', dept: 'PD / ENG',
+        fishbone6M: {
+          Machine: ['ชุดเลื่อนหัว Slitter/Scorer เคลื่อนตัวช้ากว่าสปีดแผ่น', 'ใบมีด Rotary Shear ตัดแยก Order ไม่คม'],
+          Material: ['แผ่นบิดตัวขณะเปลี่ยน Order ทำให้เข้าหัว Slitter สะดุด', 'ความตึงแผ่นระหว่าง Wet-end กับ Dry-end สวิง'],
+          Method: ['เปลี่ยนขนาดตัดบ่อยเพราะจัดตาราง Order เล็กสลับกัน', 'ไม่มีระบบ Pre-position หัว Slitter ไว้ล่วงหน้า'],
+          Man: ['กะความยาวช่วงตัดเปลี่ยน Order เผื่อทิ้งมากเกิน', 'Operator ชะลอเครื่องช้าหรือไม่สอดคล้องกันหน้า-หลัง'],
+          Measurement: ['ไม่บันทึกความยาวทิ้งต่อ 1 Order Change เป็นมาตรฐาน', 'Encoder ซิงค์จุดตัดรอยต่อเพี้ยน'],
+          Management: ['วางแผนผลิตเน้นส่งด่วนทำให้จำนวน Order Change/วันสูง', 'ขาดตารางจัดลำดับหน้ากว้างเรียงจากกว้างไปแคบ']
+        },
+        whyChain: [
+          'ทำไมรอยต่อออร์เดอร์สูง: เพราะจำนวนครั้งเปลี่ยน Order สูง และสูญเสียระยะแผ่นต่อครั้งมาก',
+          'ทำไมสูญเสียต่อครั้งมาก: เพราะการจัดเรียงลำดับ Order เปลี่ยนขนาดกระโดดและหัว Slitter ปรับช้า',
+          'รากสาเหตุ: ขาดกติกาการจัดเรียงคิวแบบ Step-down Width และจังหวะ Auto Order Change ยังไม่สมบูรณ์'
+        ],
+        actions: 'จัดลำดับ Order ตามความกว้าง/เกรดจากมากไปน้อย, ตั้งเป้าความยาวสูญเสียต่อ Order Change และตรวจสอบความเร็ว Sync หัว Slitter'
+      },
+      'Web': {
+        m6: 'Machine', dept: 'PD / ENG',
+        fishbone6M: {
+          Machine: ['ลูกกลิ้งนำทาง (Web Guide / Preheater Roll) ไม่ขนานกัน', 'Tension Control ลูกรีด/Splicer กระชากจนกระดาษขาด'],
+          Material: ['จุดอ่อน/รอยปะ/ความชื้นไม่สม่ำเสมอในเนื้อกระดาษ', 'กระดาษม้วนมีรอยฉีกเล็กๆ ที่ขอบก่อนขึ้นเครื่อง'],
+          Method: ['เปลี่ยน Tension เร็วเกินตอน Splice ที่ความเร็วสูง', 'เดินเครื่องขณะกระดาษเยื้องศูนย์ (Edge Misalignment)'],
+          Man: ['ไม่ตรวจขอบม้วนก่อนป้อนเข้าเครื่อง', 'ตั้งเบรก/แคลมป์หัวแกนแน่นไม่เท่ากันซ้าย-ขวา'],
+          Measurement: ['ไม่มี Load Cell / Tension Gauge ตรวจค่าความตึงจริง', 'ไม่บันทึกตำแหน่ง Web Break (SF-C, SF-B, Double) แยกจุด'],
+          Management: ['ละเลยการทำความสะอาดคราบกาวบนลูกกลิ้งนำทาง', 'ขาดการตรวจ Alignment ลูกกลิ้งประจำเดือน']
+        },
+        whyChain: [
+          'ทำไม Web สูง: เพราะกระดาษขาดกลางรางระหว่างเดินเครื่อง (Web Break) ทำให้ต้องดึงแผ่นทั้งรางทิ้ง',
+          'ทำไมกระดาษขาดกลางราง: เพราะ Tension สวิงตอนต่อม้วนหรือลูกกลิ้งไม่ขนาน/มีขอบม้วนฉีกนำ',
+          'รากสาเหตุ: ขาดการตรวจ Alignment ลูกกลิ้ง + ตรวจขอบม้วนก่อนขึ้น Mill Roll Stand'
+        ],
+        actions: 'เช็ค Alignment ลูกกลิ้งราง, ล้างคราบกาวบน Web Rollers ทุกกะ และตรวจสอบ Tension Profile ช่วง Splice ความเร็วสูง'
+      },
+      'Diff waste': {
+        m6: 'Measurement', dept: 'PD / WH / DATA',
+        fishbone6M: {
+          Machine: ['ตาชั่งหน้าเครื่อง/ตาชั่งเศษไม่ได้สอบเทียบหรือค้างศูนย์', 'เครื่องชั่งไซโล/รถตักเศษบันทึกน้ำหนักรวมหลายเครื่อง'],
+          Material: ['ความชื้นกาวและน้ำในแผ่นกระดาษทำให้น้ำหนัก C-O ต่างจากเศษแห้ง', 'เศษติดแกนหรือพาเลทปนในการชั่งน้ำหนัก'],
+          Method: ['สูตรคำนวณ C-O (Consumption - Output) ใช้ Standard Basis Weight ไม่ตรงแกรมจริง', 'เวลาตัดยอดวัน (Cut-off Time) ระหว่าง Cons กับ Waste เหลื่อมกัน'],
+          Man: ['ลืมชั่งหรือบันทึกยอดเศษบางกะ/บางสาเหตุตกหล่นในระบบ DATA', 'กรอกเครื่องจักรหรือวันที่คลาดเคลื่อนตอนปิดกะ'],
+          Measurement: ['ตาชั่งน้ำหนักจริงกับน้ำหนักคำนวณ SAP/ERP มีค่า Variance', 'ไม่ Reconcile ยอด C-O เทียบ Waste รายกะทุกเช้า'],
+          Management: ['ยังไม่มี Checklist ตรวจ Diff รายวันเมื่อ |Diff| > 0.8%', 'ยังไม่ได้แยก Diff จากความชื้น/Basis Weight กับการชั่งตกหล่น']
+        },
+        whyChain: [
+          'ทำไม Diff Waste สูง: เพราะผลต่าง (Cons - Output) ไม่เท่ากับผลรวมน้ำหนัก Waste ที่ชั่งบันทึกได้จริง',
+          'ทำไมผลต่างจึงสูง: เพราะอาจชั่งเศษตกหล่นข้ามกะ, กรอกผิดวันที่/เครื่อง หรือ Basis Weight กระดาษจริงต่างจากค่ามาตรฐานในสูตร',
+          'รากสาเหตุ: ขาดระบบตรวจสอบ Reconcile ยอด C-O กับยอด Waste ชั่งจริงทุกปิดกะ'
+        ],
+        actions: 'ตรวจ Reconcile ยอด C-O เทียบยอดชั่งจริงใน Con/DATA ทุกเช้าเมื่อ Diff > 0.85%, สอบเทียบตาชั่ง และเช็ค Basis Weight กระดาษจริง'
+      },
+      'เศษ Trim': {
+        m6: 'Method', dept: 'PLAN',
+        fishbone6M: {
+          Machine: ['ใบมีด Slitter แกว่งทำให้ต้องเผื่อระยะตัดขอบ', 'ระบบ Trim Chute ดูดเศษขอบติดขัด'],
+          Material: ['หน้ากว้างม้วนมาตรฐานไม่สอดคล้องกับขนาดกล่องลูกค้า', 'ขอบม้วนเสียต้องปาดออกกว้าง'],
+          Method: ['วางแผนจับคู่ Order แล้วเหลือนอก Deckle มากเกินเกณฑ์', 'รับงาน Order ขนาดเฉพาะโดยไม่ปรับหน้าม้วน'],
+          Man: ['ตั้งใบมีด Trim Offset ผิดตำแหน่งจากแผน', 'ไม่สื่อสารกับแผนผลิตเมื่อม้วนหน้ากว้างขาด'],
+          Measurement: ['ไม่วัด Trim จริงเทียบแผนที่วางไว้', 'ขาดรายงาน Order ที่มี Trim % เกินเป้าหมายรายวัน'],
+          Management: ['ไม่มีเกณฑ์อนุมัติพิเศษเมื่อแผน Trim > 1.5%', 'สต็อกหน้าม้วนมีช่วงหน้ากว้างห่างกันเกินไป (Step กว้าง)']
+        },
+        whyChain: [
+          'ทำไมเศษ Trim สูง: เพราะความกว้างแผ่นรวมเล็กกว่าหน้ากว้างม้วนที่เลือกใช้',
+          'ทำไมจึงใช้ม้วนกว้างกว่างาน: เพราะไม่สามารถรวม Order หน้าแคบเข้าด้วยกันได้ทันรอบส่ง',
+          'รากสาเหตุ: ระบบ Planning ยอมให้ปล่อยแผนที่ Trim เกินเป้าโดยไม่ต้องขออนุมัติหรือเลื่อนจับคู่'
+        ],
+        actions: 'กำหนด Trim Gate alert เมื่อแผน Trim > 1.5%, ทบทวนช่วงหน้ากว้างม้วนในคลัง และตั้ง Offset มีดให้พอดีตามแผน'
+      },
+      'สันนูนตรงสเปค': {
+        m6: 'Machine', dept: 'PD / RM',
+        fishbone6M: {
+          Machine: ['ลูกกลิ้ง Preheater / Shower ไม่สม่ำเสมอ', 'Tension ซ้าย-ขวาของม้วนไม่เท่ากัน'],
+          Material: ['สันม้วน (High Edge / Ridge) เกิดจากความชื้นหรือความหนาไม่สม่ำเสมอในม้วน', 'ม้วนค้างสต็อกโดนความชื้นด้านเดียว'],
+          Method: ['ไม่สลับด้านม้วนหรือปรับ Steam Shower ช่วยคลายสัน', 'เร่งสปีดเต็มที่บนม้วนที่มีอาการสันนูน'],
+          Man: ['ตรวจพบสันนูนช้าจนแผ่นเสียสะสม', 'ไม่แจ้ง PU/QC เคลมกรณีเป็น Defect จาก Supplier'],
+          Measurement: ['ไม่ได้คัดแยกสันนูนตามเกณฑ์ Spec (ตรงสเปค vs เกินสเปค)', 'ขาดเครื่องมือวัดความเรียบม้วนหน้าแท่น'],
+          Management: ['ไม่มี Feed-forward แจ้งไลน์เมื่อม้วน Lot นั้นเคยมีปัญหาสันนูน', 'ควรคัดกรองตั้งแต่รับเข้า RM']
+        },
+        whyChain: [
+          'ทำไมสันนูนสูง: เพราะกระดาษเกิดสันนูนตามแนวยาวทำให้ทับเส้น/ขึ้นรูปบิดเบี้ยว',
+          'ทำไมจึงเสียหายมาก: เพราะไม่ได้ปรับ Steam/Preheater ช่วยคลายสันหรือหยุดคัดแยก Lot ม้วนตั้งแต่ต้น',
+          'รากสาเหตุ: ขาดระบบตรวจสอบและแจ้งเตือน Lot ม้วนที่มีแนวโน้มสันนูนก่อนขึ้นเครื่อง'
+        ],
+        actions: 'เช็คปรับ Preheater/Steam Shower เพื่อปรับสมดุลความชื้นม้วน, ลดสปีดชั่วคราว และบันทึก Lot ม้วนส่งกลับ QC/PU ตรวจรับ'
+      }
+    };
+
+    function getKbForCause(causeName) {
+      if (CORRUGATOR_KB[causeName]) return CORRUGATOR_KB[causeName];
+      const lower = (causeName || '').toLowerCase();
+      if (lower.includes('ม้วนหัวแตก') || lower.includes('แกนบี้') || lower.includes('กระแทก') || lower.includes('เปียก') || lower.includes('สกปรก') || lower.includes('เศษติดแกน')) {
+        return {
+          m6: 'Material', dept: 'RM / WH',
+          fishbone6M: {
+            Machine: ['รถ Clamp Truck / ลิฟต์ขนย้ายม้วนแรงกดเกิน', 'หัวจับ Chuck กัดแกนม้วนชำรุด'],
+            Material: ['แกนกระดาษรับแรงกดต่ำหรือชื้น', 'บรรจุภัณฑ์/พลาสติกคลุมกันน้ำจาก Supplier ไม่สมบูรณ์'],
+            Method: ['การจัดวางซ้อนม้วนเกินระดับที่ปลอดภัย', 'ไม่มีแผ่นรองพื้นกันชื้นในคลังม้วน'],
+            Man: ['ขับรถ Clamp กระแทกหรือคีบผิดตำแหน่งแกน', 'ไม่ได้คัดกรองสภาพม้วนก่อนรับเข้า'],
+            Measurement: ['ขาดการสุ่มวัดความชื้นม้วนขณะรับเข้าและในคลัง', 'ไม่บันทึกรหัสรถ/กะที่ทำให้ม้วนช้ำ'],
+            Management: ['พื้นที่คลังแออัดต้องย้ายม้วนบ่อย', 'ไม่มีจุดตรวจรับคุณภาพแกนและขอบม้วนที่จุดลงของ']
+          },
+          whyChain: [
+            `ทำไมเกิด "${causeName}": เพราะม้วนกระดาษได้รับความเสียหายทางกายภาพหรือความชื้นก่อนใช้งาน`,
+            'ทำไมจึงเสียหายก่อนใช้: เพราะการขนย้ายรถ Clamp / การเรียงซ้อน หรือสภาพคลังจัดเก็บไม่เหมาะสม',
+            'รากสาเหตุ: ขาดการตรวจสภาพรับเข้า + SOP แรงหนีบ/การยกย้ายม้วนในคลัง'
+          ],
+          actions: `ตรวจเช็คแรงหนีบรถ Clamp และสภาพพื้นจัดเก็บคลังม้วน (RM), คัดแยกม้วนชื้น/หัวแตกทันที และส่งเคลม Supplier หากพบตั้งแต่รับเข้า`
+        };
+      }
+      if (lower.includes('sup') || lower.includes('เครม')) {
+        return {
+          m6: 'Material', dept: 'PU / QC',
+          fishbone6M: {
+            Machine: ['ไม่มีผลต่อเครื่องจักรโดยตรง (เกิดจากคุณภาพวัตถุดิบ Supplier)'],
+            Material: ['ความแข็งแรงกระดาษ/แนวปะต่อ/ความชื้นจาก Supplier หลุดสเปค', 'ความเสียหายเกิดระหว่างขนส่งจากผู้ขาย'],
+            Method: ['ไม่ได้เปิดตรวจสอบม้วนตัวอย่าง Lot ใหม่ก่อนอนุมัติเข้าผลิต', 'ขาดขั้นตอน Hold & Claim ม้วนทันที'],
+            Man: ['พนักงานลืมถ่ายรูปหลักฐาน Sticker ม้วนเพื่อส่งเคลม', 'ปล่อยใช้ม้วนมีปัญหาจนเสียเพิ่ม'],
+            Measurement: ['ไม่มีข้อมูล Claim Ratio แยกตามราย Supplier', 'ไม่ได้บันทึก Weight Defect ที่แท้จริงเพื่อหักค่าเสียหาย'],
+            Management: ['ต้องจัดทำ Supplier Quality Scorecard รายเดือน', 'กำหนดเงื่อนไขเคลม 100% กับผู้ขาย']
+          },
+          whyChain: [
+            `ทำไมเกิด "${causeName}": เพราะวัตถุดิบจาก Supplier หลุดสเปคหรือเสียหายระหว่างจัดส่ง`,
+            'ทำไมจึงมากระทบไลน์ผลิต: เพราะตรวจพบเมื่อนำขึ้นเครื่องแล้ว และต้องติดตามเคลมย้อนหลัง',
+            'รากสาเหตุ: เพิ่ม Incoming QC Inspection และถ่ายรูป Tag ม้วนทันทีเพื่อ Claim Supplier 100%'
+          ],
+          actions: `ถ่ายรูป Roll ID / ป้าย Supplier ทันทีที่พบความผิดปกติ, Hold Lot เพื่อเคลมผ่าน PU/QC และอัปเดตคะแนน Supplier Scorecard`
+        };
+      }
+      if (lower.includes('จัดส่ง') || lower.includes('lts') || lower.includes('คลัง') || lower.includes('fg') || lower.includes('รองเลท')) {
+        return {
+          m6: 'Management', dept: 'WH / LTS',
+          fishbone6M: {
+            Machine: ['รถโฟล์คลิฟท์/อุปกรณ์รัดสายรัดพลาสติก (Strapping) กดทับมุมกล่อง', 'พาเลทชำรุดมีตะปู/เสี้ยนตำสินค้า'],
+            Material: ['ฟิล์มยืด/แผ่นรองพาเลทกันกระแทกไม่เพียงพอ', 'สภาพความชื้นบนรถบรรทุก/ลานโหลด'],
+            Method: ['เรียงซ้อนพาเลทเกินน้ำหนักรับของลอน (Stacking Collapse)', 'รัดสายแน่นเกินโดยไม่ใส่มุมกันกระแทก'],
+            Man: ['ขับโฟล์คลิฟท์เกี่ยว/กระแทกตั้งกล่อง', 'ไม่คลุมผ้าใบกันฝนช่วงขนถ่าย/จัดส่ง'],
+            Measurement: ['ไม่แยกสาเหตุ Reject ขนส่ง (เสียหายระหว่างทาง vs คลัง)', 'ไม่ได้ตรวจ Pre-delivery Check ก่อนปล่อยรถ'],
+            Management: ['พื้นที่วาง FG แน่นต้องเคลื่อนย้ายซ้ำหลายรอบ', 'ไม่มีมาตรฐาน Loading Pattern แยกตามประเภทรถ']
+          },
+          whyChain: [
+            `ทำไมเกิด "${causeName}": เพราะสินค้าสำเร็จรูปเสียหายระหว่างจัดเก็บ เคลื่อนย้าย หรือขนส่งถึงลูกค้า`,
+            'ทำไมจึงเสียหายระหว่างจัดการ: เพราะแรงกดจากสายรัด/การซ้อนทับ และความชื้นหรือแรงกระแทกจากการขนย้าย',
+            'รากสาเหตุ: ขาดแผ่นรองมุม/มาตรฐานซ้อนพาเลท และ Pre-delivery Audit ก่อนขึ้นรถ'
+          ],
+          actions: `ใส่มุมกันกระแทกก่อนรัดสายพาเลท, จำกัดความสูงซ้อนตามสเปคลอน และตรวจสภาพความแห้ง/การรัดตรึงรถส่งก่อนออก`
+        };
+      }
+      if (lower.includes('ตลาด') || lower.includes('ยกเลิก') || lower.includes('ตัดจบ') || lower.includes('mkt') || lower.includes('เปิดผิด')) {
+        return {
+          m6: 'Management', dept: 'MKT / PLAN',
+          fishbone6M: {
+            Machine: ['ไม่ได้เกิดจากเครื่องจักร'],
+            Material: ['สเปค Item/เกรดกระดาษที่เปิดในระบบไม่ตรงความต้องการลูกค้า'],
+            Method: ['ขั้นตอนยืนยัน Artwork/Size/ลอนก่อนส่งผลิตยังขาด Gate ตรวจสอบซ้ำ', 'รับแจ้งยกเลิกจากลูกค้าหลังเครื่องเดินผลิตไปแล้ว'],
+            Man: ['คีย์รหัส Item / ขนาดตัดในระบบเปิดงานผิดพลาด', 'สื่อสารการแก้ไข Order ระหว่าง MKT กับ PLAN ล่าช้า'],
+            Measurement: ['ไม่ตรวจยอดแก้ไข/ยกเลิก Order รายสัปดาห์', 'ไม่มี Checklist ทวนสเปค 2 ชั้นก่อนอนุมัติ Production Order'],
+            Management: ['กำหนด Cut-off Time การแก้ไข/ยกเลิกงานก่อนเข้าคิวผลิต 24 ชม.', 'ทบทวน Master Item ในระบบ']
+          },
+          whyChain: [
+            `ทำไมเกิด "${causeName}": เพราะข้อมูลสเปค Order เปลี่ยนแปลง ยกเลิก หรือเปิดผิดหลังสั่งผลิตแล้ว`,
+            'ทำไมถึงหลุดเข้าผลิตได้: เพราะไม่มี Double-Check Gate และ Cut-off Freeze คิวงานระหว่าง MKT กับ PLAN',
+            'รากสาเหตุ: ตั้งระบบยืนยัน Master Item/สเปค 2 ขั้นตอน และ Lock คิวผลิตก่อนรัน 24 ชม.'
+          ],
+          actions: `บังคับ Double-check รหัส Item/ขนาด/ลอนก่อนปล่อยคิวผลิต และกำหนดเวลา Freeze Order เพื่อลดงานยกเลิกกลางคัน`
+        };
+      }
+      return {
+        m6: 'Method', dept: 'PD / ENG',
+        fishbone6M: {
+          Machine: ['ตรวจเช็คสภาพชิ้นส่วนและค่า Set-point เครื่องจักรจุดที่เกิดของเสีย'],
+          Material: ['ตรวจสอบสเปคกระดาษ/กาว และความชื้นวัตถุดิบ Lot ที่ใช้งาน'],
+          Method: ['ทบทวน SOP และมาตรฐานปรับตั้งเครื่องช่วงเกิดปัญหา'],
+          Man: ['ทวนทักษะ Operator และเพิ่มความถี่การตรวจสอบหน้าเครื่อง'],
+          Measurement: ['ตรวจเช็คการบันทึกข้อมูลและ Calibration อุปกรณ์วัดในจุดนี้'],
+          Management: ['ติดตามผลแก้ไขรายวันใน Morning Meeting จนค่ากลับเข้า Target']
+        },
+        whyChain: [
+          `ทำไมเกิด "${causeName}": เพราะกระบวนการในจุดนี้มีค่าสูงกว่าเป้าหมายที่กำหนด`,
+          'ทำไมจึงควบคุมไม่ได้ตามเป้า: เพราะยังขาดการตรวจจับสัญญาณเตือนล่วงหน้าและปรับค่าพารามิเตอร์ให้เสถียร',
+          'รากสาเหตุ: วิเคราะห์หน้างานร่วมกันระหว่าง PD, ENG, QC เพื่อกำหนดมาตรฐานควบคุมถาวร'
+        ],
+        actions: `ตรวจสอบพารามิเตอร์หน้างานสำหรับ "${causeName}", ทำ Gemba Walk จับสาเหตุจริงในกะที่สูง และติดตามผลทุกวัน`
+      };
+    }
+
+    function escapeXml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function truncText(str, maxLen = 24) {
+      const s = String(str || '').trim();
+      return s.length > maxLen ? s.slice(0, maxLen - 1) + '…' : s;
+    }
+
+    function setParetoScope(scope) {
+      paretoScope = scope;
+      const bAll = document.getElementById('btnParetoAll');
+      const bOver = document.getElementById('btnParetoOver');
+      if (scope === 'all') {
+        bAll.className = 'px-2 py-0.5 rounded bg-teal-600 text-white font-medium transition';
+        bOver.className = 'px-2 py-0.5 rounded text-slate-500 hover:text-teal-700 transition';
+      } else {
+        bOver.className = 'px-2 py-0.5 rounded bg-teal-600 text-white font-medium transition';
+        bAll.className = 'px-2 py-0.5 rounded text-slate-500 hover:text-teal-700 transition';
+      }
+      renderParetoChart(parsedSheets[activeSheetKey]);
+    }
+
+    function setParetoUnit(unit) {
+      paretoUnit = unit;
+      const bPct = document.getElementById('btnParetoPct');
+      const bKg = document.getElementById('btnParetoKg');
+      if (unit === 'pct') {
+        bPct.className = 'px-2 py-0.5 rounded bg-teal-600 text-white font-medium transition';
+        bKg.className = 'px-2 py-0.5 rounded text-slate-500 hover:text-teal-700 transition';
+      } else {
+        bKg.className = 'px-2 py-0.5 rounded bg-teal-600 text-white font-medium transition';
+        bPct.className = 'px-2 py-0.5 rounded text-slate-500 hover:text-teal-700 transition';
+      }
+      renderParetoChart(parsedSheets[activeSheetKey]);
+    }
+
+    function onFishboneSelectChange() {
+      const sel = document.getElementById('fishboneProblemSelect');
+      selectedFishboneCause = sel ? sel.value : '__OVERVIEW__';
+      renderFishboneDiagram(parsedSheets[activeSheetKey]);
+    }
+
+    function getParetoItems(data, forceAllScope = false, forceIncludeDiff = null) {
+      if (!data) return { items: [], totalVal: 0, vitalFewCount: 0, vitalFewShare: 0 };
+      const includeDiff = forceIncludeDiff !== null
+        ? forceIncludeDiff
+        : (document.getElementById('chkParetoIncludeDiff')?.checked ?? true);
+
+      const raw = [];
+      data.hierarchy.forEach(maj => {
+        if (maj.name === 'Diff waste') {
+          if (includeDiff && maj.actual_pct > 0) {
+            raw.push({
+              name: 'Diff waste',
+              major: 'Diff waste',
+              target_pct: maj.target_pct,
+              actual_pct: maj.actual_pct,
+              diff_pct: +(maj.actual_pct - maj.target_pct).toFixed(2),
+              kg: Math.max(0, maj.kg || data.diffWasteSummary?.diff_kg || 0)
+            });
+          }
+        } else {
+          maj.subitems.forEach(sub => {
+            if (sub.actual_pct > 0 || sub.kg > 0) {
+              raw.push({
+                name: sub.name,
+                major: maj.name,
+                target_pct: sub.target_pct || 0,
+                actual_pct: sub.actual_pct || 0,
+                diff_pct: +((sub.actual_pct || 0) - (sub.target_pct || 0)).toFixed(2),
+                kg: Math.max(0, sub.kg || 0)
+              });
+            }
+          });
+        }
+      });
+
+      const useScope = forceAllScope ? 'all' : paretoScope;
+      const filtered = raw.filter(item => {
+        const val = paretoUnit === 'pct' ? item.actual_pct : item.kg;
+        if (val <= 0) return false;
+        if (useScope === 'over_target') return item.actual_pct > item.target_pct;
+        return true;
+      });
+
+      filtered.sort((a, b) => (paretoUnit === 'pct' ? b.actual_pct - a.actual_pct : b.kg - a.kg));
+
+      const totalVal = filtered.reduce((sum, x) => sum + (paretoUnit === 'pct' ? x.actual_pct : x.kg), 0);
+      let cum = 0;
+      let vitalFewCount = 0;
+      let vitalFewShare = 0;
+
+      const items = filtered.slice(0, 12).map((item, idx) => {
+        const val = paretoUnit === 'pct' ? item.actual_pct : item.kg;
+        const sharePct = totalVal > 0 ? (val / totalVal) * 100 : 0;
+        cum += sharePct;
+        const isVital = idx === 0 || (cum - sharePct) < 80.0;
+        if (isVital) {
+          vitalFewCount = idx + 1;
+          vitalFewShare = +cum.toFixed(1);
+        }
+        return {
+          ...item,
+          sharePct: +sharePct.toFixed(1),
+          cumPct: +Math.min(100, cum).toFixed(1),
+          isVital
+        };
+      });
+
+      return { items, totalVal, vitalFewCount, vitalFewShare };
+    }
+
+    function renderParetoChart(data) {
+      if (!data) return;
+      const ctx = document.getElementById('paretoChart').getContext('2d');
+      if (paretoChartInstance) paretoChartInstance.destroy();
+      const colors = getChartColors();
+
+      const { items, vitalFewCount, vitalFewShare } = getParetoItems(data);
+      const totalOverKg = items.reduce((s, i) => {
+        if (i.actual_pct > i.target_pct && i.actual_pct > 0) {
+          const ratio = (i.actual_pct - i.target_pct) / i.actual_pct;
+          return s + (i.kg * ratio);
+        }
+        return s;
+      }, 0);
+      const consKg = data.diffWasteSummary?.cons_kg || 1;
+      const savingPct = consKg > 0 ? (totalOverKg / consKg) * 100 : 0;
+      const top1 = items[0];
+
+      document.getElementById('paretoChartTitle').textContent =
+        `แผนภูมิพาเรโต้ (Pareto 80/20) — ${data.key === 'ALL' ? 'TOTAL (ALL)' : data.key}`;
+
+      const summaryEl = document.getElementById('paretoSummaryCards');
+      summaryEl.innerHTML = `
+        <div class="rounded-xl p-2.5 soft-sub border border-rose-500/20">
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">กฎพาเรโต้ 80/20 (Vital Few)</div>
+          <div class="text-sm font-bold text-rose-600 dark:text-rose-400 mt-0.5">
+            ${vitalFewCount} สาเหตุแรก = ${vitalFewShare.toFixed(1)}%
+          </div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">ของรายการที่นำมาวิเคราะห์</div>
+        </div>
+        <div class="rounded-xl p-2.5 soft-sub border border-amber-500/20">
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">สาเหตุอันดับ #1</div>
+          <div class="text-sm font-bold text-slate-800 dark:text-slate-100 truncate mt-0.5" title="${top1 ? top1.name : '-'}">
+            ${top1 ? top1.name : '-'}
+          </div>
+          <div class="text-[11px] font-mono text-amber-700 dark:text-amber-300">
+            ${top1 ? `${fmtPct(top1.actual_pct)} (เป้า ${fmtPct(top1.target_pct)})` : '-'}
+          </div>
+        </div>
+        <div class="rounded-xl p-2.5 soft-sub border border-emerald-500/20">
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">โอกาสลดของเสีย (หากคุมตามเป้า)</div>
+          <div class="text-sm font-bold text-emerald-700 dark:text-emerald-400 font-mono mt-0.5">
+            -${fmtKg(totalOverKg)} Kg
+          </div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">ลด Waste ลงได้ราว <strong class="font-mono text-slate-700 dark:text-slate-200">-${savingPct.toFixed(2)}%</strong></div>
+        </div>
+      `;
+
+      const labels = items.map(i => truncText(i.name, 16));
+      const barValues = items.map(i => paretoUnit === 'pct' ? i.actual_pct : i.kg);
+      const cumValues = items.map(i => i.cumPct);
+      const line80 = items.map(() => 80);
+
+      paretoChartInstance = new Chart(ctx, {
+        data: {
+          labels,
+          datasets: [
+            {
+              type: 'line',
+              label: '% สะสม (Cumulative %)',
+              data: cumValues,
+              yAxisID: 'y1',
+              borderColor: '#7c3aed',
+              backgroundColor: '#7c3aed',
+              borderWidth: 2.3,
+              pointRadius: 3.5,
+              tension: 0.2,
+              order: 1,
+              datalabels: {
+                display: true,
+                clip: false,
+                align: 'top',
+                anchor: 'end',
+                offset: 3,
+                backgroundColor: isDarkTheme ? 'rgba(15, 23, 42, 0.88)' : 'rgba(255, 255, 255, 0.92)',
+                borderColor: 'rgba(124, 58, 237, 0.35)',
+                borderWidth: 1,
+                borderRadius: 4,
+                padding: { top: 1, bottom: 1, left: 3, right: 3 },
+                color: isDarkTheme ? '#c4b5fd' : '#6d28d9',
+                font: { family: 'Inter', size: 9, weight: '700' },
+                formatter: v => `${Number(v || 0).toFixed(0)}%`
+              }
+            },
+            {
+              type: 'line',
+              label: 'เส้นเกณฑ์ 80%',
+              data: line80,
+              yAxisID: 'y1',
+              borderColor: 'rgba(225, 29, 72, 0.65)',
+              borderDash: [5, 4],
+              borderWidth: 1.5,
+              pointRadius: 0,
+              fill: false,
+              order: 2,
+              datalabels: {
+                display: (c) => c.dataIndex === Math.max(0, labels.length - 1),
+                clip: false,
+                align: 'bottom',
+                anchor: 'end',
+                color: '#e11d48',
+                font: { family: 'Inter', size: 9, weight: '700' },
+                formatter: () => '80%'
+              }
+            },
+            {
+              type: 'bar',
+              label: paretoUnit === 'pct' ? 'Waste (%) — Vital Few สีเข้ม' : 'Waste (Kg) — Vital Few สีเข้ม',
+              data: barValues,
+              yAxisID: 'y',
+              backgroundColor: items.map(i =>
+                i.isVital
+                  ? (i.actual_pct > i.target_pct ? 'rgba(225, 29, 72, 0.80)' : 'rgba(13, 148, 136, 0.82)')
+                  : 'rgba(148, 163, 184, 0.45)'
+              ),
+              borderColor: items.map(i =>
+                i.isVital
+                  ? (i.actual_pct > i.target_pct ? '#e11d48' : '#0d9488')
+                  : '#94a3b8'
+              ),
+              borderWidth: 1.2,
+              borderRadius: 5,
+              order: 3,
+              datalabels: {
+                display: true,
+                clip: false,
+                anchor: 'end',
+                align: 'end',
+                offset: -18,
+                color: colors.labelColor,
+                font: { family: 'Inter', size: 9, weight: '700' },
+                formatter: (v) => paretoUnit === 'pct' ? `${Number(v || 0).toFixed(2)}%` : fmtKg(v)
+              }
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 28, right: 10 } },
+          onClick: (_evt, elements) => {
+            if (elements && elements.length > 0) {
+              const idx = elements[0].index;
+              const clicked = items[idx];
+              if (clicked) {
+                selectedFishboneCause = clicked.name;
+                const sel = document.getElementById('fishboneProblemSelect');
+                if (sel) sel.value = clicked.name;
+                renderFishboneDiagram(data);
+                document.getElementById('fishboneSvgContainer')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { color: colors.text, boxWidth: 12, font: { family: 'Kanit', size: 11 } }
+            },
+            tooltip: {
+              backgroundColor: colors.tooltipBg,
+              callbacks: {
+                title: (c) => items[c[0].dataIndex]?.name || '',
+                label: (c) => {
+                  const it = items[c.dataIndex];
+                  if (c.datasetIndex === 0) return `% สะสม: ${it.cumPct}%`;
+                  if (c.datasetIndex === 1) return `เกณฑ์ Pareto 80%`;
+                  return `${fmtPct(it.actual_pct)} (เป้า ${fmtPct(it.target_pct)} | ${fmtKg(it.kg)} Kg) — คลิกเพื่อเปิดก้างปลา`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: colors.grid },
+              ticks: { color: colors.text, font: { family: 'Kanit', size: 10.5 }, maxRotation: 35, minRotation: 20 }
+            },
+            y: {
+              type: 'linear',
+              position: 'left',
+              beginAtZero: true,
+              suggestedMax: Math.max(...barValues, 0.5) * 1.25,
+              grid: { color: colors.grid },
+              ticks: { color: colors.muted, callback: v => paretoUnit === 'pct' ? v + '%' : fmtKg(v) }
+            },
+            y1: {
+              type: 'linear',
+              position: 'right',
+              min: 0,
+              max: 110,
+              grid: { drawOnChartArea: false },
+              ticks: { color: '#7c3aed', callback: v => v <= 100 ? v + '%' : '' }
+            }
+          }
+        }
+      });
+    }
+
+    function renderFishboneDiagram(data) {
+      if (!data) return;
+      const container = document.getElementById('fishboneSvgContainer');
+      const sel = document.getElementById('fishboneProblemSelect');
+      if (!container) return;
+
+      // Populate dropdown cleanly preserving current selection when available
+      const allPareto = getParetoItems(data, true, true).items;
+      if (sel) {
+        const prevVal = selectedFishboneCause || '__OVERVIEW__';
+        sel.innerHTML = `<option value="__OVERVIEW__">ภาพรวมของเสียเกินเป้า (All Over-Target Waste)</option>` +
+          allPareto.map(it =>
+            `<option value="${escapeXml(it.name)}">${escapeXml(it.name)} — ${fmtPct(it.actual_pct)} (เป้า ${fmtPct(it.target_pct)} | ${fmtKg(it.kg)} Kg)</option>`
+          ).join('');
+        const exists = prevVal === '__OVERVIEW__' || allPareto.some(it => it.name === prevVal);
+        selectedFishboneCause = exists ? prevVal : '__OVERVIEW__';
+        sel.value = selectedFishboneCause;
+      }
+
+      const dark = isDarkTheme;
+      const spineColor = dark ? '#38bdf8' : '#0f766e';
+      const ribStroke = dark ? '#475569' : '#94a3b8';
+      const textMain = dark ? '#f1f5f9' : '#0f172a';
+      const textMuted = dark ? '#cbd5e1' : '#334155';
+      const cardBg = dark ? '#1e293b' : '#ffffff';
+      const headBg = dark ? '#4c0519' : '#fff1f2';
+      const headStroke = '#e11d48';
+
+      let problemTitle = '';
+      let problemStat1 = '';
+      let problemStat2 = '';
+      let bonesData = {};
+
+      if (selectedFishboneCause === '__OVERVIEW__') {
+        const diffMach = +(data.kpis.machWasteActual - data.kpis.machWasteTarget).toFixed(2);
+        problemTitle = `All Waste ${data.key === 'ALL' ? 'Totel' : data.key}`;
+        problemStat1 = `Actual ${fmtPct(data.kpis.machWasteActual)} / เป้า ${fmtPct(data.kpis.machWasteTarget)}`;
+        problemStat2 = `ส่วนต่าง ${diffMach > 0 ? '+' : ''}${diffMach.toFixed(2)}% | Waste ${fmtKg(data.diffWasteSummary?.waste_kg || 0)} Kg`;
+
+        // Collect live causes mapped onto 6M
+        const buckets6M = { Machine: [], Material: [], Method: [], Man: [], Measurement: [], Management: [] };
+        allPareto.forEach(it => {
+          const kb = getKbForCause(it.name);
+          const m6Key = buckets6M[kb.m6] ? kb.m6 : 'Method';
+          const tag = it.actual_pct > it.target_pct ? '▲' : '•';
+          buckets6M[m6Key].push(`${tag} ${truncText(it.name, 17)}: ${fmtPct(it.actual_pct)}`);
+        });
+
+        // Add live Shift & Station signals to Man & Machine
+        const cCons = data.consumption || {};
+        if ((cCons.shift_a_waste_pct || 0) > 0 || (cCons.shift_b_waste_pct || 0) > 0) {
+          const worseShift = (cCons.shift_b_waste_pct || 0) > (cCons.shift_a_waste_pct || 0)
+            ? `กะ B สูงกว่า (${fmtPct(cCons.shift_b_waste_pct)} vs ${fmtPct(cCons.shift_a_waste_pct)})`
+            : `กะ A สูงกว่า (${fmtPct(cCons.shift_a_waste_pct)} vs ${fmtPct(cCons.shift_b_waste_pct)})`;
+          buckets6M.Man.unshift(`⚡ ${worseShift}`);
+        }
+        const worstSt = [...(data.stations || [])].sort((a, b) =>
+          Math.max(b.shift_a_actual, b.shift_b_actual) - Math.max(a.shift_a_actual, a.shift_b_actual)
+        )[0];
+        if (worstSt) {
+          buckets6M.Machine.unshift(`⚡ Station ${worstSt.station}: ${fmtPct(Math.max(worstSt.shift_a_actual, worstSt.shift_b_actual))}`);
+        }
+
+        const fillFallback = (arr, fb) => (arr.length > 0 ? arr.slice(0, 4) : fb);
+        bonesData = {
+          Machine: fillFallback(buckets6M.Machine, ['เช็คจุด Station & Splicer', 'ตรวจสอบความร้อน/Glue Gap']),
+          Material: fillFallback(buckets6M.Material, ['ขอบม้วนช้ำ/ความชื้นม้วน', 'คุมความหนาตัดก่อนคลังม้วน']),
+          Method: fillFallback(buckets6M.Method, ['Deckle / Combinator Plan', 'จัดคิวลดรอยต่อ & Set-up']),
+          Man: fillFallback(buckets6M.Man, ['เปรียบเทียบผลกะ A vs กะ B', 'ย้ำมาตรฐาน SOP หน้าเครื่อง']),
+          Measurement: fillFallback(buckets6M.Measurement, ['ตรวจสอบ Diff Waste & ตาชั่ง', 'สุ่มตรวจ QC In-Process']),
+          Management: fillFallback(buckets6M.Management, ['ประสาน MKT/PLAN/WH/LTS', 'ทวนสเปคก่อนปล่อย Order'])
+        };
+      } else {
+        const targetItem = allPareto.find(x => x.name === selectedFishboneCause) || {
+          name: selectedFishboneCause, actual_pct: 0, target_pct: 0, diff_pct: 0, kg: 0
+        };
+        const kb = getKbForCause(selectedFishboneCause);
+        problemTitle = truncText(selectedFishboneCause, 22);
+        problemStat1 = `Actual ${fmtPct(targetItem.actual_pct)} / เป้า ${fmtPct(targetItem.target_pct)}`;
+        problemStat2 = `Diff ${targetItem.diff_pct > 0 ? '+' : ''}${targetItem.diff_pct.toFixed(2)}% | ${fmtKg(targetItem.kg)} Kg`;
+        bonesData = kb.fishbone6M;
+      }
+
+      document.getElementById('fishboneTitle').textContent =
+        `แผนผังก้างปลา (Fishbone 6M) — ${selectedFishboneCause === '__OVERVIEW__' ? `ภาพรวม ${data.key}` : selectedFishboneCause}`;
+
+      const categories = [
+        { key: 'Machine', title: 'Machine (เครื่องจักร)', xBase: 260, xTop: 155, top: true, color: '#0284c7' },
+        { key: 'Material', title: 'Material (วัตถุดิบ)', xBase: 540, xTop: 435, top: true, color: '#d97706' },
+        { key: 'Method', title: 'Method (วิธีการ/แผน)', xBase: 820, xTop: 715, top: true, color: '#0d9488' },
+        { key: 'Man', title: 'Man (คน/กะทำงาน)', xBase: 260, xTop: 155, top: false, color: '#7c3aed' },
+        { key: 'Measurement', title: 'Measurement (วัดผล/QC)', xBase: 540, xTop: 435, top: false, color: '#e11d48' },
+        { key: 'Management', title: 'Management &amp; Logistics', xBase: 820, xTop: 715, top: false, color: '#059669' }
+      ];
+
+      const ySpine = 260;
+      const ribXml = categories.map(cat => {
+        const yOuter = cat.top ? 42 : 478;
+        const boxY = cat.top ? 16 : 474;
+        const items = (bonesData[cat.key] || []).slice(0, 4);
+
+        const branches = items.map((txt, idx) => {
+          const t = (idx + 1) / (items.length + 1);
+          const xOnRib = cat.xTop + (cat.xBase - cat.xTop) * t;
+          const yOnRib = yOuter + (ySpine - yOuter) * t;
+          const xBranchEnd = xOnRib - 115;
+          const label = truncText(txt, 27);
+          const textY = yOnRib - 5;
+          return `
+            <line x1="${xBranchEnd.toFixed(1)}" y1="${yOnRib.toFixed(1)}" x2="${xOnRib.toFixed(1)}" y2="${yOnRib.toFixed(1)}" stroke="${ribStroke}" stroke-width="1.3" />
+            <circle cx="${xOnRib.toFixed(1)}" cy="${yOnRib.toFixed(1)}" r="2.8" fill="${cat.color}" />
+            <text x="${(xOnRib - 6).toFixed(1)}" y="${textY.toFixed(1)}" text-anchor="end" fill="${textMuted}" font-size="11" font-family="Kanit, Inter, sans-serif">${escapeXml(label)}</text>
+          `;
+        }).join('');
+
+        return `
+          <line x1="${cat.xTop}" y1="${yOuter}" x2="${cat.xBase}" y2="${ySpine}" stroke="${cat.color}" stroke-width="2.5" />
+          <rect x="${cat.xTop - 92}" y="${boxY}" width="184" height="28" rx="8" fill="${cardBg}" stroke="${cat.color}" stroke-width="1.8" />
+          <text x="${cat.xTop}" y="${boxY + 18}" text-anchor="middle" fill="${cat.color}" font-size="12" font-weight="700" font-family="Kanit, Inter, sans-serif">${cat.title}</text>
+          ${branches}
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 1120 520" class="w-full min-w-[820px] h-auto select-none">
+          <defs>
+            <marker id="fbArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="${spineColor}" />
+            </marker>
+          </defs>
+          <!-- Central Spine -->
+          <line x1="36" y1="${ySpine}" x2="875" y2="${ySpine}" stroke="${spineColor}" stroke-width="4" marker-end="url(#fbArrow)" />
+          <circle cx="36" cy="${ySpine}" r="6" fill="${spineColor}" />
+          <text x="48" y="${ySpine - 10}" fill="${textMuted}" font-size="11" font-weight="600" font-family="Kanit, Inter, sans-serif">6M Root Causes (${escapeXml(data.dateFrom)} - ${escapeXml(data.dateTo)})</text>
+
+          <!-- 6M Ribs & Sub-branches -->
+          ${ribXml}
+
+          <!-- Fish Head (Problem Box) -->
+          <rect x="884" y="205" width="222" height="110" rx="14" fill="${headBg}" stroke="${headStroke}" stroke-width="2.4" />
+          <text x="995" y="232" text-anchor="middle" fill="${headStroke}" font-size="11.5" font-weight="700" font-family="Kanit, Inter, sans-serif">PROBLEM / EFFECT</text>
+          <text x="995" y="254" text-anchor="middle" fill="${textMain}" font-size="13.5" font-weight="800" font-family="Kanit, Inter, sans-serif">${escapeXml(problemTitle)}</text>
+          <text x="995" y="276" text-anchor="middle" fill="${textMuted}" font-size="11" font-weight="600" font-family="Inter, Kanit, sans-serif">${escapeXml(problemStat1)}</text>
+          <text x="995" y="296" text-anchor="middle" fill="${headStroke}" font-size="10.5" font-weight="700" font-family="Inter, Kanit, sans-serif">${escapeXml(problemStat2)}</text>
+        </svg>
+      `;
+    }
+
+    function buildAiDiagnostics(data) {
+      const paretoAll = getParetoItems(data, true, true);
+      const items = paretoAll.items;
+      const overItems = items.filter(i => i.actual_pct > i.target_pct);
+      const consKg = data.diffWasteSummary?.cons_kg || 0;
+      const outKg = data.diffWasteSummary?.out_kg ?? Math.max(0, consKg - (data.diffWasteSummary?.co_kg || 0));
+      const yieldPct = consKg > 0 ? ((outKg / consKg) * 100).toFixed(2) : '0.00';
+      const diffHeadline = +(data.kpis.machWasteActual - data.kpis.machWasteTarget).toFixed(2);
+
+      // Find worst machine if viewing ALL
+      let worstMachMsg = '';
+      if (data.key === 'ALL') {
+        const machList = ['YUELI', 'BHS', 'ISOWA']
+          .map(m => parsedSheets[m])
+          .filter(Boolean)
+          .map(sh => ({
+            key: sh.key,
+            actual: sh.kpis.machWasteActual,
+            target: sh.kpis.machWasteTarget,
+            diff: +(sh.kpis.machWasteActual - sh.kpis.machWasteTarget).toFixed(2)
+          }))
+          .sort((a, b) => b.diff - a.diff);
+        if (machList[0]) {
+          worstMachMsg = `เครื่องที่เกินเป้ามากสุดคือ ${machList[0].key} (${fmtPct(machList[0].actual)} เทียบเป้า ${fmtPct(machList[0].target)} | Diff ${machList[0].diff > 0 ? '+' : ''}${machList[0].diff}%)`;
+        }
+      }
+
+      // Shift & Station insight
+      const cCons = data.consumption || {};
+      const shA = cCons.shift_a_waste_pct || 0;
+      const shB = cCons.shift_b_waste_pct || 0;
+      const worseShift = shB > shA ? `กะ B (${fmtPct(shB)}) สูงกว่ากะ A (${fmtPct(shA)})` : `กะ A (${fmtPct(shA)}) สูงกว่ากะ B (${fmtPct(shB)})`;
+
+      const worstStation = [...(data.stations || [])]
+        .map(st => ({
+          name: st.station,
+          val: Math.max(st.shift_a_actual || 0, st.shift_b_actual || 0),
+          target: Math.max(st.shift_a_target || 0, st.shift_b_target || 0)
+        }))
+        .sort((a, b) => (b.val - b.target) - (a.val - a.target))[0];
+
+      // Peak day anomaly detection from daily buckets
+      let peakDayMsg = 'ยังไม่พบข้อมูลรายวันในช่วงนี้';
+      try {
+        const dailyBuckets = buildTimeBuckets('daily');
+        if (dailyBuckets.length > 0) {
+          const sortedDays = [...dailyBuckets].sort((a, b) =>
+            (b.metrics[data.key]?.machWastePct || 0) - (a.metrics[data.key]?.machWastePct || 0)
+          );
+          const peak = sortedDays[0];
+          const avgPct = dailyBuckets.reduce((s, b) => s + (b.metrics[data.key]?.machWastePct || 0), 0) / dailyBuckets.length;
+          const peakPct = peak.metrics[data.key]?.machWastePct || 0;
+          peakDayMsg = `วันที่มี % Waste สูงสุดคือ ${peak.label} ที่ ${fmtPct(peakPct)} (ค่าเฉลี่ยช่วงนี้อยู่ที่ ${fmtPct(avgPct)})`;
+        }
+      } catch (e) {}
+
+      // Build prioritized CAPA list
+      const sourceForCapa = overItems.length > 0 ? overItems : items.slice(0, 5);
+      let totalEstSaveKg = 0;
+      const capaRows = sourceForCapa.slice(0, 7).map((it, idx) => {
+        const kb = getKbForCause(it.name);
+        const overRatio = (it.actual_pct > it.target_pct && it.actual_pct > 0)
+          ? (it.actual_pct - it.target_pct) / it.actual_pct
+          : 0.15;
+        const estSaveKg = Math.round(it.kg * overRatio);
+        const estSavePct = consKg > 0 ? +((estSaveKg / consKg) * 100).toFixed(2) : 0;
+        totalEstSaveKg += estSaveKg;
+        const priority = idx < 2 ? 'P1 เร่งด่วน' : (idx < 4 ? 'P2 สำคัญ' : 'P3 ติดตาม');
+        return {
+          ...it,
+          priority,
+          pCode: idx < 2 ? 'P1' : (idx < 4 ? 'P2' : 'P3'),
+          m6: kb.m6,
+          dept: kb.dept,
+          actions: kb.actions,
+          whyChain: kb.whyChain,
+          estSaveKg,
+          estSavePct
+        };
+      });
+
+      const totalEstSavePct = consKg > 0 ? +((totalEstSaveKg / consKg) * 100).toFixed(2) : 0;
+      const projectedWaste = Math.max(0, +(data.kpis.machWasteActual - totalEstSavePct).toFixed(2));
+
+      return {
+        sheetKey: data.key,
+        dateRange: `${data.dateFrom} - ${data.dateTo}`,
+        machActual: data.kpis.machWasteActual,
+        machTarget: data.kpis.machWasteTarget,
+        diffHeadline,
+        outKg,
+        yieldPct,
+        vitalFewCount: paretoAll.vitalFewCount,
+        vitalFewShare: paretoAll.vitalFewShare,
+        worstMachMsg,
+        worseShift,
+        worstStation,
+        peakDayMsg,
+        capaRows,
+        totalEstSaveKg,
+        totalEstSavePct,
+        projectedWaste
+      };
+    }
+
+    function renderAiParetoFishboneSuite(data) {
+      if (!data) return;
+      document.getElementById('aiSectionSubtitle').textContent =
+        `กำลังวิเคราะห์เครื่อง: ${data.key === 'ALL' ? 'TOTAL (ทุกเครื่อง)' : data.key} | ช่วงข้อมูล: ${data.dateFrom} - ${data.dateTo} (อัปเดตอัตโนมัติเมื่อเปลี่ยนแท็บหรือช่วงวันที่)`;
+
+      renderParetoChart(data);
+      renderFishboneDiagram(data);
+
+      const ai = buildAiDiagnostics(data);
+      latestAiReportData = ai;
+
+      // 1. Render AI Executive Insights
+      const summaryEl = document.getElementById('aiSummaryContainer');
+      const overTarget = ai.diffHeadline > 0;
+      summaryEl.innerHTML = `
+        <div class="rounded-xl p-3 border ${overTarget ? 'bg-rose-500/8 border-rose-500/25' : 'bg-teal-500/8 border-teal-500/25'}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold ${overTarget ? 'text-rose-700 dark:text-rose-300' : 'text-teal-700 dark:text-teal-300'}">
+              ${overTarget ? '⚠ สถานะภาพรวมเกินเป้าหมาย (Action Required)' : '✓ ภาพรวมอยู่ในเกณฑ์เป้าหมาย'}
+            </span>
+            <span class="text-xs font-mono font-bold">${fmtPct(ai.machActual)} / เป้า ${fmtPct(ai.machTarget)}</span>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+            ในช่วง ${ai.dateRange} มี Yield อยู่ที่ <strong class="font-mono">${ai.yieldPct}%</strong> (Output ${fmtKg(ai.outKg)} Kg)
+            ${overTarget ? `เกินเป้าอยู่ <strong class="text-rose-600 dark:text-rose-400 font-mono">+${ai.diffHeadline.toFixed(2)}%</strong>` : `ต่ำกว่าเป้า <strong class="text-teal-600 dark:text-teal-400 font-mono">${ai.diffHeadline.toFixed(2)}%</strong>`}
+            • กฎพาเรโต้ 80/20 พบว่า <strong>${ai.vitalFewCount} สาเหตุหลัก</strong> คิดเป็นสัดส่วน <strong>${ai.vitalFewShare}%</strong> ของของเสียทั้งหมด
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <div class="rounded-xl p-3 soft-sub border border-slate-200/80 dark:border-slate-700/80">
+            <div class="text-[11px] font-semibold text-sky-700 dark:text-sky-300 mb-1">จุดเสี่ยง กะ &amp; Station</div>
+            <p class="text-slate-600 dark:text-slate-300 leading-snug">
+              ${ai.worseShift}${ai.worstStation ? `<br>Station สูงสุด: <strong>${ai.worstStation.name}</strong> (${fmtPct(ai.worstStation.val)} / เป้า ${fmtPct(ai.worstStation.target)})` : ''}
+            </p>
+          </div>
+          <div class="rounded-xl p-3 soft-sub border border-slate-200/80 dark:border-slate-700/80">
+            <div class="text-[11px] font-semibold text-amber-700 dark:text-amber-300 mb-1">ความผิดปกติรายวัน &amp; เครื่อง</div>
+            <p class="text-slate-600 dark:text-slate-300 leading-snug">
+              ${ai.peakDayMsg}${ai.worstMachMsg ? `<br>${ai.worstMachMsg}` : ''}
+            </p>
+          </div>
+        </div>
+      `;
+
+      // 2. Render Top 3 AI 5-Why Cards
+      const whyEl = document.getElementById('aiFiveWhyContainer');
+      whyEl.innerHTML = ai.capaRows.slice(0, 3).map((r, idx) => `
+        <div class="rounded-xl p-3 soft-sub border border-slate-200/80 dark:border-slate-700/80 cursor-pointer hover:border-violet-500/40 transition"
+             onclick="selectedFishboneCause='${escapeXml(r.name)}'; document.getElementById('fishboneProblemSelect').value='${escapeXml(r.name)}'; renderFishboneDiagram(parsedSheets[activeSheetKey]);">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-xs font-bold text-slate-800 dark:text-slate-100">#${idx + 1} ${r.name} <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-violet-500/12 text-violet-700 dark:text-violet-300">${r.m6}</span></span>
+            <span class="text-[11px] font-mono text-rose-600 dark:text-rose-400 font-semibold">${fmtPct(r.actual_pct)} (${fmtKg(r.kg)} Kg)</span>
+          </div>
+          <ul class="text-[11px] text-slate-600 dark:text-slate-300 space-y-0.5 pl-3 list-disc">
+            ${r.whyChain.map(w => `<li>${w}</li>`).join('')}
+          </ul>
+        </div>
+      `).join('');
+
+      // 3. Render CAPA Action Plan Table
+      const impactBadge = document.getElementById('capaTotalImpactBadge');
+      if (impactBadge) {
+        impactBadge.innerHTML = `หากแก้ไขตามแผนครบ: ลด Waste ได้ <strong class="font-mono">-${fmtKg(ai.totalEstSaveKg)} Kg (-${ai.totalEstSavePct.toFixed(2)}%)</strong> → คาดการณ์ Waste เหลือ <strong class="font-mono">${fmtPct(ai.projectedWaste)}</strong>`;
+      }
+
+      const tbody = document.getElementById('capaTableBody');
+      tbody.innerHTML = ai.capaRows.map(r => {
+        const pBadgeCls = r.pCode === 'P1'
+          ? 'bg-rose-500/12 text-rose-700 dark:text-rose-300 border border-rose-500/25'
+          : (r.pCode === 'P2'
+            ? 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border border-amber-500/25'
+            : 'bg-sky-500/12 text-sky-700 dark:text-sky-300 border border-sky-500/25');
+        return `
+          <tr class="hover:bg-slate-100/70 dark:hover:bg-slate-800/30 transition align-top">
+            <td class="py-3 px-3 text-center">
+              <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${pBadgeCls}">${r.priority}</span>
+            </td>
+            <td class="py-3 px-3">
+              <div class="font-bold text-slate-800 dark:text-slate-100">${r.name}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">6M: <strong class="text-violet-700 dark:text-violet-300">${r.m6}</strong> • หมวด ${r.major}</div>
+            </td>
+            <td class="py-3 px-3 text-right font-mono whitespace-nowrap">
+              <div class="font-bold ${r.actual_pct > r.target_pct ? 'text-rose-600 dark:text-rose-400' : 'text-teal-600 dark:text-teal-400'}">${fmtPct(r.actual_pct)}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">เป้า ${fmtPct(r.target_pct)} (${r.diff_pct > 0 ? '+' : ''}${r.diff_pct.toFixed(2)}%)</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">${fmtKg(r.kg)} Kg</div>
+            </td>
+            <td class="py-3 px-3 text-xs text-slate-700 dark:text-slate-200 leading-relaxed min-w-[260px]">
+              ${r.actions}
+            </td>
+            <td class="py-3 px-3 text-center">
+              <span class="px-2 py-0.5 rounded soft-sub font-mono text-[11px] font-semibold text-slate-700 dark:text-slate-200">${r.dept}</span>
+            </td>
+            <td class="py-3 px-3 text-right font-mono whitespace-nowrap">
+              <div class="font-bold text-emerald-700 dark:text-emerald-400">-${fmtKg(r.estSaveKg)} Kg</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">(-${r.estSavePct.toFixed(2)}%)</div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function copyAiAnalysisReport() {
+      if (!latestAiReportData) return;
+      const ai = latestAiReportData;
+      const lines = [
+        `📊 รายงานวิเคราะห์ของเสียด้วย AI (${ai.sheetKey})`,
+        `📅 ช่วงวันที่: ${ai.dateRange}`,
+        `📌 Waste จริง: ${fmtPct(ai.machActual)} (เป้า ${fmtPct(ai.machTarget)} | Diff ${ai.diffHeadline > 0 ? '+' : ''}${ai.diffHeadline.toFixed(2)}%) | Yield: ${ai.yieldPct}%`,
+        `🎯 กฎ Pareto 80/20: ${ai.vitalFewCount} สาเหตุแรกคิดเป็น ${ai.vitalFewShare}% ของของเสีย`,
+        `⚡ จุดเสี่ยง: ${ai.worseShift}${ai.worstStation ? ` | Station ${ai.worstStation.name}: ${fmtPct(ai.worstStation.val)}` : ''}`,
+        `📈 ${ai.peakDayMsg}`,
+        ``,
+        `🛠 แผนแก้ไขในกระบวนการ (Top Priorities):`,
+        ...ai.capaRows.slice(0, 5).map((r, i) =>
+          `${i + 1}. [${r.pCode} - ${r.m6}] ${r.name}: ${fmtPct(r.actual_pct)} (${fmtKg(r.kg)} Kg) -> ${r.actions} (ผู้รับผิดชอบ: ${r.dept}, ลดได้ ~${fmtKg(r.estSaveKg)} Kg)`
+        ),
+        ``,
+        `✅ หากทำตามแผนคาดการณ์ลด Waste ได้ ~${fmtKg(ai.totalEstSaveKg)} Kg (-${ai.totalEstSavePct.toFixed(2)}%) เหลือ ${fmtPct(ai.projectedWaste)}`
+      ];
+      const text = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          const btnTxt = document.getElementById('copyAiReportText');
+          if (btnTxt) {
+            btnTxt.textContent = 'คัดลอกเรียบร้อยแล้ว ✓';
+            setTimeout(() => { btnTxt.textContent = 'คัดลอกรายงาน AI (LINE/ประชุม)'; }, 2200);
+          }
+        }).catch(() => {});
+      }
+    }
+
+    function exportCapaCsv() {
+      if (!latestAiReportData) return;
+      const ai = latestAiReportData;
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const header = ['Priority', 'Machine', 'DateRange', 'WasteCause', '6M_Category', 'MajorCategory', 'Actual_Pct', 'Target_Pct', 'Diff_Pct', 'Waste_Kg', 'Process_Countermeasure', 'Owner_Dept', 'Est_Saving_Kg', 'Est_Saving_Pct'];
+      const rows = ai.capaRows.map(r => [
+        r.priority, ai.sheetKey, ai.dateRange, r.name, r.m6, r.major,
+        r.actual_pct.toFixed(2), r.target_pct.toFixed(2), r.diff_pct.toFixed(2), r.kg,
+        r.actions, r.dept, r.estSaveKg, r.estSavePct.toFixed(2)
+      ].map(esc).join(','));
+      const csvContent = '\uFEFF' + [header.map(esc).join(','), ...rows].join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `AI_CAPA_Waste_${ai.sheetKey}_${activeDateFrom}_to_${activeDateTo}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
     // 7. Hierarchical Table
     function renderHierarchyTable() {
       const data = parsedSheets[activeSheetKey];
@@ -4581,7 +5910,7 @@
               : `<span class="text-rose-600 dark:text-rose-400 text-xs">▲ เกินเป้า</span>`;
 
           html += `
-            <tr class="hover:bg-slate-100/70 dark:hover:bg-slate-800/40 transition">
+            <tr class="hover:bg-slate-100/70 dark:hover:bg-slate-800/40">
               <td class="py-2 pl-9 pr-4">${sub.name}</td>
               <td class="py-2 px-3 text-right font-mono text-slate-500">${fmtPct(sub.target_pct)}</td>
               <td class="py-2 px-3 text-right font-mono ${sub.actual_pct > sub.target_pct ? 'text-rose-600 dark:text-rose-400 font-semibold' : ''}">${fmtPct(sub.actual_pct)}</td>
@@ -4645,7 +5974,7 @@
         const badgeCls = deptColors[item.dept] || 'bg-slate-200 text-slate-700';
         const hasVal = item.machine_kg !== 0 || item.center_kg !== 0;
         return `
-          <tr class="hover:bg-slate-100/70 dark:hover:bg-slate-800/40 transition ${hasVal ? '' : 'opacity-50'}">
+          <tr class="hover:bg-slate-100/70 dark:hover:bg-slate-800/40 ${hasVal ? '' : 'opacity-50'}">
             <td class="py-2 px-3">
               <span class="px-2 py-0.5 rounded text-[10px] font-semibold border ${badgeCls}">${item.dept}</span>
             </td>
@@ -4688,7 +6017,7 @@
           ? 'font-bold'
           : 'hover:bg-slate-100/70 dark:hover:bg-slate-800/30';
         return `
-          <tr class="${rowCls} transition" ${rowStyle}>
+          <tr class="${rowCls}" ${rowStyle}>
             <td class="py-2.5 px-4 border-r border-slate-200 dark:border-slate-700/80 ${r.isMajor ? 'text-teal-800 dark:text-teal-300' : 'pl-7'}">${r.name}</td>
             ${cellFmt(r.all_t, r.all_a)}
             ${cellFmt(r.yueli_t, r.yueli_a)}
@@ -4702,6 +6031,7 @@
     // Initialize on DOM load + Pull live data from Google Sheets via CORS-free JSONP
     window.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
+      switchPage(activePage, false);
       // 1. Render immediately from embedded baseline snapshot
       if (window.FALLBACK_SHEETS_DATA && window.FALLBACK_SHEETS_DATA.sheets) {
         const fb = window.FALLBACK_SHEETS_DATA;
@@ -4728,6 +6058,18 @@
     window.addEventListener('focus', () => {
       checkAndPullIfEdited();
     });
+
+    // Disable expensive canvas/table hover repaints while actively scrolling
+    let scrollIdleTimer = null;
+    window.addEventListener('scroll', () => {
+      if (!document.body.classList.contains('is-scrolling')) {
+        document.body.classList.add('is-scrolling');
+      }
+      if (scrollIdleTimer) clearTimeout(scrollIdleTimer);
+      scrollIdleTimer = setTimeout(() => {
+        document.body.classList.remove('is-scrolling');
+      }, 120);
+    }, { passive: true });
   </script>
 </body>
 </html>
